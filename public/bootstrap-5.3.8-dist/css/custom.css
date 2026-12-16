@@ -1,0 +1,13 @@
+.timeline { border-left: 3px solid #ced4da; padding-left: 1rem; }
+.timeline .entry { display: flex; margin-bottom: 1rem; }
+.timeline .date { min-width: 110px; color: #6c757d; }
+
+.mood-радость     { background: #FEF08A; }
+.mood-грусть      { background: #BFDBFE; }
+.mood-ностальгия  { background: #E9D5FF; }
+.mood-спокойствие { background: #BBF7D0; }
+.mood-тревога     { background: #FECACA; }
+.mood-восторг     { background: #FED7AA; }
+.mood-страх       { background: #DDD6FE; }
+.mood-злость      { background: #FCA5A5; }
+.mood-удивление   { background: #A5F3FC; }
