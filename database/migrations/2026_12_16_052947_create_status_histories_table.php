@@ -13,7 +13,12 @@ return new class extends Migration
     {
         Schema::create('status_histories', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('old_status_id')->nullable()->constrained('statuses')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('new_status_id')->constrained('statuses')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('changed_by_user_id')->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->timestamp('changed_at')->useCurrent();
+            $table->text('comment')->nullable();
         });
     }
 

@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('proposals', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('application_id')->constrained('applications')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('executor_id')->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->decimal('total_cost', 12, 2);
+            $table->string('estimated_duration');
+            $table->text('work_description');
+            $table->text('comment')->nullable();
+            $table->timestamp('sent_at')->nullable();
+            $table->string('status');
+            $table->timestamp('updated_at')->nullable();
         });
     }
 

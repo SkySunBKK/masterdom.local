@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('petitions', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('application_id')->nullable()->constrained('applications')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->string('sender_name');
+            $table->string('sender_email');
+            $table->string('subject');
+            $table->text('description');
+            $table->string('status');
             $table->timestamps();
         });
     }

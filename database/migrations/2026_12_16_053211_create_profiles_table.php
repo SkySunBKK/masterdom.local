@@ -13,12 +13,13 @@ return new class extends Migration
     {
         Schema::create('profiles', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->nullable();
+            $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->text('description')->nullable();
             $table->string('avatar_url')->nullable();
-            $table->foreignId('user_id')->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
-            $table->string('moderation_status')->nullable();
-            $table->string('moderation_comment')->nullable();
-            $table->timestamps();
+            $table->string('moderation_status');
+            $table->text('moderation_comment')->nullable();
+            $table->timestamp('submitted_at')->nullable();
+            $table->timestamp('moderated_at')->nullable();
         });
     }
 

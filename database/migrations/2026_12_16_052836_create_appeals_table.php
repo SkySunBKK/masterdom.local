@@ -13,7 +13,11 @@ return new class extends Migration
     {
         Schema::create('appeals', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->foreignId('petition_id')->constrained('petitions')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->foreignId('author_id')->constrained('users')->cascadeOnDelete()->cascadeOnUpdate();
+            $table->text('message');
+            $table->timestamp('created_at')->useCurrent();
+            $table->boolean('is_admin_reply')->default(false);
         });
     }
 
