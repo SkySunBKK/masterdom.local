@@ -14,7 +14,7 @@
         <div class="collapse navbar-collapse" id="navbarScroll">
             <ul class="navbar-nav mx-auto my-2 my-lg-0">
                 <li class="nav-item">
-                    <a class="nav-link active" aria-current="page" href="#">Главная</a>
+                    <a class="nav-link" aria-current="page" href="{{ route('index') }}">Главная</a>
                 </li>
                 <li class="nav-item">
                     <a class="nav-link" href="#">Услуги</a>
@@ -28,10 +28,25 @@
                 <li class="nav-item">
                     <a class="nav-link" href="#">Контакты</a>
                 </li>
+                @auth()
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('applications.index') }}">Заявки</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('profile') }}">Профиль</a>
+                    </li>
+                @endauth()
             </ul>
             <div class="d-flex align-items-center gap-2 nav-actions">
-                <a href="{{route('auth')}}" class="btn btn-login">Войти</a>
-                <a href="#" class="btn btn-create">Создать заявку</a>
+                @guest()
+                    <a href="{{route('auth')}}" class="btn btn-login">Войти</a>
+                @endguest
+                @auth()
+                    @if(Auth::user()->category_id === null)
+                        <a href="{{route('applications.create')}}" class="btn btn-create">Создать заявку</a>
+                    @endif
+                    <a href="{{route('logout')}}" class="btn btn-login">Выйти</a>
+                @endauth()
             </div>
         </div>
     </div>

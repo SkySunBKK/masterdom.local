@@ -286,3 +286,254 @@ form[action*="login"] .auth-register a:hover {
     text-decoration: underline;
 }
 
+/* ============================================================
+   Регистрация — стиль под авторизацию
+   ============================================================ */
+body:has(form[action*="register"]) {
+    background-color: #fafaf9;
+}
+
+form[action*="register"] {
+    max-width: 480px;
+    margin: 0 auto 3rem;
+    background-color: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+form[action*="register"] .form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #44403c;
+    margin-bottom: 0.35rem;
+}
+
+form[action*="register"] .form-control,
+form[action*="register"] .form-select {
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    color: #1c1917;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+form[action*="register"] .form-control:focus,
+form[action*="register"] .form-select:focus {
+    border-color: #b45309;
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+    outline: none;
+}
+
+form[action*="register"] .form-control.is-invalid,
+form[action*="register"] .form-select.is-invalid {
+    border-color: #dc2626;
+    background-image: none;
+}
+
+form[action*="register"] .invalid-feedback {
+    font-size: 0.85rem;
+    color: #b91c1c;
+    margin-top: 0.3rem;
+}
+
+form[action*="register"] .btn-primary {
+    background-color: #b45309;
+    border: 1px solid #b45309;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.65rem 1rem;
+    border-radius: 8px;
+    width: 100%;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+form[action*="register"] .btn-primary:hover,
+form[action*="register"] .btn-primary:focus {
+    background-color: #92400e;
+    border-color: #92400e;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+form[action*="register"] .form-check-input {
+    border: 1px solid #d6d3d1;
+    border-radius: 6px;
+}
+
+form[action*="register"] .form-check-input:checked {
+    background-color: #b45309;
+    border-color: #b45309;
+}
+
+form[action*="register"] .form-check-input:focus {
+    border-color: #b45309;
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+}
+
+form[action*="register"] .form-check-label {
+    font-size: 0.9rem;
+    color: #44403c;
+}
+
+@media (max-width: 480px) {
+    form[action*="register"] {
+        padding: 1.5rem 1.25rem;
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+}
+
+
+body:has(form[action*="profile"]) {
+    background-color: #fafaf9;
+}
+
+form[action*="profile"] {
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    background-color: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+form[action*="profile"] .form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #44403c;
+    margin-bottom: 0.35rem;
+}
+
+form[action*="profile"] .form-control,
+form[action*="profile"] .form-select {
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    color: #1c1917;
+    background-color: #ffffff;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+form[action*="profile"] .form-control:focus,
+form[action*="profile"] .form-select:focus {
+    border-color: #b45309;
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+    outline: none;
+}
+
+form[action*="profile"] .form-control.is-invalid,
+form[action*="profile"] .form-select.is-invalid {
+    border-color: #dc2626;
+    background-image: none;
+}
+
+form[action*="profile"] .invalid-feedback {
+    font-size: 0.85rem;
+    color: #b91c1c;
+    margin-top: 0.3rem;
+}
+
+form[action*="profile"] .btn-primary {
+    background-color: #b45309;
+    border: 1px solid #b45309;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+form[action*="profile"] .btn-primary:hover,
+form[action*="profile"] .btn-primary:focus {
+    background-color: #924e00;
+    border-color: #924e00;
+    color: #ffffff;
+    box-shadow: none;
+}
+
+@media (max-width: 480px) {
+    form[action*="profile"] {
+        padding: 1.5rem 1.25rem;
+        margin-left: 1rem;
+        margin-right: 1rem;
+    }
+}
+form[action*="register"] .executor-field {
+    display: none;
+}
+form[action*="register"]:has(input[name="role"][value="executor"]:checked) .executor-field {
+    display: block;
+}
+
+body:has(form[action*="applications"]) {
+    background-color: #fafaf9;
+}
+
+form[action*="applications"] {
+    max-width: 560px;
+    margin: 0 auto 3rem;
+    background-color: #ffffff;
+    border: 1px solid #e7e5e4;
+    border-radius: 12px;
+    padding: 2rem;
+}
+
+form[action*="applications"] .form-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #44403c;
+    margin-bottom: 0.35rem;
+}
+
+form[action*="applications"] .form-control,
+form[action*="applications"] .form-select {
+    border: 1px solid #e7e5e4;
+    border-radius: 8px;
+    padding: 0.6rem 0.8rem;
+    font-size: 0.95rem;
+    color: #1c1917;
+    background-color: #ffffff;
+}
+
+form[action*="applications"] .form-control:focus,
+form[action*="applications"] .form-select:focus {
+    border-color: #b45309;
+    box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+    outline: none;
+}
+
+form[action*="applications"] .form-control.is-invalid,
+form[action*="applications"] .form-select.is-invalid {
+    border-color: #dc2626;
+    background-image: none;
+}
+
+form[action*="applications"] .invalid-feedback {
+    font-size: 0.85rem;
+    color: #b91c1c;
+    margin-top: 0.3rem;
+}
+
+form[action*="applications"] .btn-primary {
+    background-color: #b45309;
+    border: 1px solid #b45309;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.95rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 8px;
+}
+
+form[action*="applications"] .btn-primary:hover,
+form[action*="applications"] .btn-primary:focus {
+    background-color: #92400e;
+    border-color: #92400e;
+    color: #ffffff;
+    box-shadow: none;
+}
