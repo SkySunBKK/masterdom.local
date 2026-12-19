@@ -1,35 +1,8 @@
 @extends('layout.app')
-@section('title')
-    Заявки
-@endsection
+@section('title', 'Мои заявки — МастерДом')
 @section('content')
-    <h1 class="marg">Заявки</h1>
-    @if(Auth::user()->category_id === null)
-        <div class="text-center mb-3">
-            <a href="{{ route('applications.create') }}" class="btn btn-primary">Создать заявку</a>
-        </div>
-    @endif
-    <div style="max-width: 900px; margin: 0 auto 3rem;">
-        @forelse($applications as $application)
-            <div class="card p-3 mb-2">
-                <h5 class="mb-1">{{ $application->title }}</h5>
-                <p class="mb-1 small text-muted">
-                    {{ $application->category->name }} / {{ $application->subcategory->name }}
-                </p>
-                <p class="mb-1 small">
-                    {{ $application->city }} · {{ $application->created_at }}
-                </p>
-                <p class="mb-0 small">
-                    Статус: {{ $application->status->name }}
-                </p>
-                @if(Auth::id() === $application->customer_id && in_array($application->status->name, ['Открыта', 'Выбор исполнителя']))
-                    <div class="mt-2">
-                        <a href="{{ route('applications.edit', $application) }}" class="btn btn-sm btn-primary">Редактировать</a>
-                    </div>
-                @endif
-            </div>
-        @empty
-            <p class="text-muted text-center">Заявок пока нет.</p>
-        @endforelse
-    </div>
+<div class="page-heading d-flex justify-content-between align-items-end flex-wrap gap-3"><div><span class="eyebrow">Личный кабинет</span><h1>Мои заявки</h1></div><a class="btn btn-primary" href="{{ route('applications.create') }}">Создать заявку</a></div>
+<form class="filter-panel mb-4" method="get"><div class="row g-2 align-items-end"><div class="col-md-4"><label class="form-label">Статус</label><select class="form-select" name="status"><option value="">Все статусы</option>@foreach(['Открыта','Выбор исполнителя','В работе','На проверке','Завершена','Отменена'] as $status)<option value="{{ $status }}" @selected(request('status') === $status)>{{ $status }}</option>@endforeach</select></div><div class="col-md-2"><button class="btn btn-outline-primary w-100">Применить</button></div></div></form>
+<div class="row g-3">@forelse($applications as $application)<div class="col-12"><div class="application-card"><div class="d-flex flex-wrap justify-content-between gap-2"><span class="badge text-bg-light">{{ $application->category->name }} / {{ $application->subcategory->name }}</span><span class="badge {{ $application->status->name === 'Завершена' ? 'text-bg-success' : ($application->status->name === 'Отменена' ? 'text-bg-secondary' : 'text-bg-warning') }}">{{ $application->status->name }}</span></div><h2 class="h5 mt-3"><a class="text-decoration-none" href="{{ route('applications.show', $application) }}">{{ $application->title }}</a></h2><p class="text-secondary small">{{ Str::limit($application->description, 160) }}</p><div class="application-meta"><span>{{ $application->city }}</span><span>{{ $application->created_at->format('d.m.Y') }}</span><span>{{ number_format($application->budget_min, 0, ',', ' ') }} – {{ number_format($application->budget_max, 0, ',', ' ') }} ₽</span><span>{{ $application->proposals_count }} предложений</span></div><a class="btn btn-sm btn-outline-primary mt-3" href="{{ route('applications.show', $application) }}">Подробнее</a></div></div>@empty<div class="col-12"><div class="empty-state">У вас пока нет заявок. Создайте первую, чтобы получить предложения исполнителей.</div></div>@endforelse</div>
+<div class="mt-4">{{ $applications->links() }}</div>
 @endsection

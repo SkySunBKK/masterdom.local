@@ -1,132 +1,20 @@
 @extends('layout.app')
-@section('title')
-    Регистрация
-@endsection
+@section('title', 'Регистрация — МастерДом')
 @section('content')
-    <h1 class="marg">Регистрация</h1>
-    <form method="post" action="{{route('register')}}">
-        @csrf
-        @method('post')
-        <div class="mb-3">
-            <label for="surname" class="form-label">Фамилия</label>
-            <input type="text" class="form-control @error('surname') is-invalid @enderror" id="surname" name="surname">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('surname') {{$message}} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="name" class="form-label">Имя</label>
-            <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('name') {{$message}} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="patronymic" class="form-label">Отчество</label>
-            <input type="text" class="form-control @error('patronymic') is-invalid @enderror" id="patronymic" name="patronymic">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('patronymic') {{$message}} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="login" class="form-label">Логин</label>
-            <input type="text" class="form-control @error('login') is-invalid @enderror" id="login" name="login">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('login')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="phone" class="form-label">Телефон</label>
-            <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('phone')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="email" class="form-label">Почта</label>
-            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('email')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="password" class="form-label">Пароль</label>
-            <input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('password')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="password_repeat" class="form-label">Повторите пароль</label>
-            <input type="password" class="form-control @error('password_repeat') is-invalid @enderror" id="password_repeat" name="password_repeat">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('password_repeat')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Тип аккаунта</label>
-            <div class="form-check">
-                <input type="radio" class="form-check-input @error('role') is-invalid @enderror" id="role_customer" name="role" value="customer">
-                <label class="form-check-label" for="role_customer">Заказчик</label>
-            </div>
-            <div class="form-check">
-                <input type="radio" class="form-check-input @error('role') is-invalid @enderror" id="role_executor" name="role" value="executor">
-                <label class="form-check-label" for="role_executor">Исполнитель</label>
-            </div>
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('role')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3 executor-field">
-            <label for="organization_name" class="form-label">Название организации</label>
-            <input type="text" class="form-control @error('organization_name') is-invalid @enderror" id="organization_name" name="organization_name">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('organization_name')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3 executor-field">
-            <label for="city" class="form-label">Город</label>
-            <input type="text" class="form-control @error('city') is-invalid @enderror" id="city" name="city">
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('city')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <div class="mb-3 executor-field">
-            <label for="main_category_id" class="form-label">Основная категория услуг</label>
-            <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id">
-                @foreach($categories as $category)
-                    <option value="{{$category->id}}">{{$category->name}}</option>
-                @endforeach
-            </select>
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('category_id') {{$message}} @enderror
-            </div>
-        </div>
-        <div class="mb-3 form-check">
-            <input type="checkbox" class="form-check-input @error('rules') is-invalid @enderror" id="rules" name="rules">
-            <label class="form-check-label" for="rules">Согласен с правилами</label>
-            <div class="invalid-feedback" id="validationServerUsernameFeedback">
-                @error('rules')
-                {{$message}}
-                @enderror
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Отправить</button>
-    </form>
+<div class="auth-page registration-page"><h1 class="marg">Регистрация</h1><form method="post" action="{{ route('register') }}">@csrf
+    <div class="row g-3"><div class="col-md-6"><label class="form-label" for="surname">Фамилия</label><input class="form-control @error('surname') is-invalid @enderror" id="surname" name="surname" value="{{ old('surname') }}" required>@error('surname')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6"><label class="form-label" for="name">Имя</label><input class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}" required>@error('name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-12"><label class="form-label" for="patronymic">Отчество</label><input class="form-control @error('patronymic') is-invalid @enderror" id="patronymic" name="patronymic" value="{{ old('patronymic') }}">@error('patronymic')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6"><label class="form-label" for="login">Логин</label><input class="form-control @error('login') is-invalid @enderror" id="login" name="login" value="{{ old('login') }}" required>@error('login')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6"><label class="form-label" for="phone">Телефон (только цифры)</label><input class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" value="{{ old('phone') }}" required>@error('phone')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-12"><label class="form-label" for="email">Электронная почта</label><input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" required>@error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6"><label class="form-label" for="password">Пароль</label><input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required>@error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6"><label class="form-label" for="password_repeat">Повторите пароль</label><input type="password" class="form-control @error('password_repeat') is-invalid @enderror" id="password_repeat" name="password_repeat" required>@error('password_repeat')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-12"><label class="form-label d-block">Тип аккаунта</label><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="role_customer" value="customer" @checked(old('role', 'customer') === 'customer') required><label class="form-check-label" for="role_customer">Заказчик</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="role_executor" value="executor" @checked(old('role') === 'executor')><label class="form-check-label" for="role_executor">Исполнитель</label></div>@error('role')<div class="text-danger small">{{ $message }}</div>@enderror</div>
+    <div class="col-12 executor-field"><label class="form-label" for="organization_name">Название организации (необязательно)</label><input class="form-control @error('organization_name') is-invalid @enderror" id="organization_name" name="organization_name" value="{{ old('organization_name') }}">@error('organization_name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6 executor-field"><label class="form-label" for="city">Город</label><input class="form-control @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city') }}">@error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-md-6 executor-field"><label class="form-label" for="category_id">Основная категория услуг</label><select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id"><option value="">Выберите категорию</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-12"><div class="form-check"><input class="form-check-input @error('rules') is-invalid @enderror" type="checkbox" id="rules" name="rules" value="1" @checked(old('rules')) required><label class="form-check-label" for="rules">Согласен с правилами использования платформы</label>@error('rules')<div class="text-danger small">{{ $message }}</div>@enderror</div></div>
+    <div class="col-12"><button class="btn btn-primary w-100">Создать аккаунт</button><p class="auth-register">Уже зарегистрированы? <a href="{{ route('auth') }}">Войти</a></p></div></div>
+</form></div>
 @endsection

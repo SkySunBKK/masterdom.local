@@ -1,1 +1,65 @@
-<?php
+@extends('layout.app')
+@section('title', 'Отзывы — Администратор')
+@section('content')
+<div class="page-heading">
+    <span class="eyebrow">Администрирование</span>
+    <h1>Отзывы</h1>
+</div>
+
+<form method="get" class="filter-panel mb-4">
+    <div class="row g-2">
+        <div class="col-md-2">
+            <select class="form-select" name="rating">
+                <option value="">Любая оценка</option>
+                @for($i = 1; $i <= 5; $i++)
+                    <option value="{{ $i }}" @selected(request('rating') == $i)>{{ $i }}</option>
+                @endfor
+            </select>
+        </div>
+        <div class="col-md-4">
+            <input class="form-control" name="executor" value="{{ request('executor') }}" placeholder="Логин исполнителя">
+        </div>
+        <div class="col-md-3">
+            <input class="form-control" type="date" name="date" value="{{ request('date') }}">
+        </div>
+        <div class="col-md-2">
+            <button class="btn btn-primary">Найти</button>
+        </div>
+    </div>
+</form>
+
+<div class="row g-3">
+    @forelse($reviews as $review)
+        <div class="col-12">
+            <div class="simple-card">
+                <div class="d-flex justify-content-between flex-wrap gap-2">
+                    <div>
+                        <strong>{{ $review->executor->surname }} {{ $review->executor->name }}</strong>
+                        <div class="rating-line">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</div>
+                    </div>
+                    <span class="badge {{ $review->is_hidden ? 'text-bg-secondary' : 'text-bg-success' }}">{{ $review->is_hidden ? 'Скрыт' : 'Опубликован' }}</span>
+                </div>
+                <p class="mt-2">{{ $review->comment }}</p>
+                <p class="small text-muted mb-2">
+                    Заказчик: {{ $review->customer->surname }} · {{ optional($review->published_at)->format('d.m.Y') }} · Заявка #{{ $review->application_id }}
+                </p>
+                <form method="post" action="{{ route('admin.reviews.toggle', $review) }}" class="d-flex flex-wrap gap-2" onsubmit="return confirm('{{ $review->is_hidden ? 'Восстановить отзыв?' : 'Скрыть отзыв?' }}')">
+                    @csrf
+                    @if(!$review->is_hidden)
+                        <input class="form-control form-control-sm review-reason" name="hidden_reason" placeholder="Причина скрытия" required>
+                        <button class="btn btn-sm btn-outline-danger">Скрыть отзыв</button>
+                    @else
+                        <button class="btn btn-sm btn-outline-success">Восстановить отзыв</button>
+                    @endif
+                </form>
+                @if($review->hidden_reason)
+                    <p class="small text-muted mt-2 mb-0">Причина скрытия: {{ $review->hidden_reason }}</p>
+                @endif
+            </div>
+        </div>
+    @empty
+        <div class="col-12"><div class="empty-state">Отзывы не найдены.</div></div>
+    @endforelse
+</div>
+<div class="mt-4">{{ $reviews->links() }}</div>
+@endsection

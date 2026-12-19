@@ -1,118 +1,29 @@
 @extends('layout.app')
-@section('title')
-    Редактировать заявку
-@endsection
+@section('title', 'Редактировать заявку — МастерДом')
 @section('content')
-    <h1 class="marg">Редактировать заявку</h1>
-    <form method="post" action="{{ route('applications.update', $application) }}" enctype="multipart/form-data">
-        @csrf
-        <div class="mb-3">
-            <label for="title" class="form-label">Название заявки</label>
-            <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title" value="{{ old('title', $application->title) }}">
-            <div class="invalid-feedback">
-                @error('title') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="category_id" class="form-label">Категория услуги</label>
-            <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id">
-                <option value="">Выберите категорию</option>
-                @foreach($categories as $category)
-                    <option value="{{ $category->id }}" @selected(old('category_id', $application->category_id) == $category->id)>{{ $category->name }}</option>
-                @endforeach
-            </select>
-            <div class="invalid-feedback">
-                @error('category_id') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="subcategory_id" class="form-label">Подкатегория</label>
-            <select class="form-select @error('subcategory_id') is-invalid @enderror" id="subcategory_id" name="subcategory_id">
-                <option value="">Выберите подкатегорию</option>
-                @foreach($categories as $category)
-                    <optgroup label="{{ $category->name }}">
-                        @foreach($category->subcategories as $subcategory)
-                            <option value="{{ $subcategory->id }}" @selected(old('subcategory_id', $application->subcategory_id) == $subcategory->id)>{{ $subcategory->name }}</option>
-                        @endforeach
-                    </optgroup>
-                @endforeach
-            </select>
-            <div class="invalid-feedback">
-                @error('subcategory_id') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="description" class="form-label">Описание работ</label>
-            <textarea class="form-control @error('description') is-invalid @enderror" id="description" name="description" rows="4">{{ old('description', $application->description) }}</textarea>
-            <div class="invalid-feedback">
-                @error('description') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="city" class="form-label">Город</label>
-            <input type="text" class="form-control @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city', $application->city) }}">
-            <div class="invalid-feedback">
-                @error('city') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="address" class="form-label">Адрес выполнения работ</label>
-            <input type="text" class="form-control @error('address') is-invalid @enderror" id="address" name="address" value="{{ old('address', $application->address) }}">
-            <div class="invalid-feedback">
-                @error('address') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="desired_start_date" class="form-label">Желаемая дата начала</label>
-            <input type="date" class="form-control @error('desired_start_date') is-invalid @enderror" id="desired_start_date" name="desired_start_date" value="{{ old('desired_start_date', $application->desired_start_date) }}">
-            <div class="invalid-feedback">
-                @error('desired_start_date') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="planned_end_date" class="form-label">Предполагаемая дата завершения</label>
-            <input type="date" class="form-control @error('planned_end_date') is-invalid @enderror" id="planned_end_date" name="planned_end_date" value="{{ old('planned_end_date', $application->planned_end_date) }}">
-            <div class="invalid-feedback">
-                @error('planned_end_date') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="budget_min" class="form-label">Минимальный бюджет</label>
-            <input type="number" class="form-control @error('budget_min') is-invalid @enderror" id="budget_min" name="budget_min" value="{{ old('budget_min', $application->budget_min) }}" step="0.01">
-            <div class="invalid-feedback">
-                @error('budget_min') {{ $message }} @enderror
-            </div>
-        </div>
-        <div class="mb-3">
-            <label for="budget_max" class="form-label">Максимальный бюджет</label>
-            <input type="number" class="form-control @error('budget_max') is-invalid @enderror" id="budget_max" name="budget_max" value="{{ old('budget_max', $application->budget_max) }}" step="0.01">
-            <div class="invalid-feedback">
-                @error('budget_max') {{ $message }} @enderror
-            </div>
-        </div>
-        @if($application->photo_urls)
-            <div class="mb-3">
-                <label class="form-label">Текущие фотографии</label>
-                <div class="d-flex flex-wrap gap-2">
-                    @foreach($application->photo_urls as $photo)
-                        <div class="text-center">
-                            <img src="{{ asset($photo) }}" alt="Фото" style="max-width: 150px; max-height: 150px;">
-                            <div class="form-check mt-1">
-                                <input type="checkbox" class="form-check-input" id="del_{{ $loop->index }}" name="delete_photos[]" value="{{ $photo }}">
-                                <label class="form-check-label small" for="del_{{ $loop->index }}">Удалить</label>
-                            </div>
-                        </div>
-                    @endforeach
-                </div>
-            </div>
-        @endif
-        <div class="mb-3">
-            <label for="photos" class="form-label">Добавить фотографии</label>
-            <input type="file" class="form-control @error('photos') is-invalid @enderror" id="photos" name="photos[]" multiple accept="image/*">
-            <div class="invalid-feedback">
-                @error('photos') {{ $message }} @enderror
-            </div>
-        </div>
-        <button type="submit" class="btn btn-primary">Сохранить изменения</button>
-    </form>
+<div class="page-heading"><a href="{{ route('applications.show', $application) }}" class="text-link">← К заявке</a><h1 class="mt-3">Редактировать заявку</h1></div>
+<form method="post" action="{{ route('applications.update', $application) }}" enctype="multipart/form-data" class="form-card">@csrf
+    <div class="mb-3"><label class="form-label">Название</label><input class="form-control" name="title" value="{{ old('title', $application->title) }}" required></div>
+    <div class="row g-3"><div class="col-md-6"><label class="form-label">Категория</label><select class="form-select" name="category_id" id="category_id" required>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $application->category_id) == $category->id)>{{ $category->name }}</option>@endforeach</select></div><div class="col-md-6"><label class="form-label">Подкатегория</label><select class="form-select" name="subcategory_id" id="subcategory_id" required>@foreach($categories as $category)@foreach($category->subcategories as $subcategory)<option data-category="{{ $category->id }}" value="{{ $subcategory->id }}" @selected(old('subcategory_id', $application->subcategory_id) == $subcategory->id)>{{ $subcategory->name }}</option>@endforeach @endforeach</select></div>
+    <div class="col-12"><label class="form-label">Описание</label><textarea class="form-control" name="description" rows="5" required>{{ old('description', $application->description) }}</textarea></div><div class="col-md-6"><label class="form-label">Город</label><input class="form-control" name="city" value="{{ old('city', $application->city) }}" required></div><div class="col-md-6"><label class="form-label">Адрес</label><input class="form-control" name="address" value="{{ old('address', $application->address) }}" required></div><div class="col-md-6"><label class="form-label">Дата начала</label><input class="form-control" type="date" name="desired_start_date" value="{{ old('desired_start_date', optional($application->desired_start_date)->format('Y-m-d')) }}" required></div><div class="col-md-6"><label class="form-label">Дата завершения</label><input class="form-control" type="date" name="planned_end_date" value="{{ old('planned_end_date', optional($application->planned_end_date)->format('Y-m-d')) }}" required></div><div class="col-md-6"><label class="form-label">Бюджет от, ₽</label><input class="form-control" type="number" name="budget_min" min="0" step="0.01" value="{{ old('budget_min', $application->budget_min) }}" required></div><div class="col-md-6"><label class="form-label">Бюджет до, ₽</label><input class="form-control" type="number" name="budget_max" min="0" step="0.01" value="{{ old('budget_max', $application->budget_max) }}" required></div>
+    @if($application->photo_urls)<div class="col-12"><label class="form-label">Текущие фотографии</label><div class="d-flex flex-wrap gap-3">@foreach($application->photo_urls as $photo)<label class="text-center"><img class="application-photo" src="{{ asset($photo) }}" alt="Фото"><span class="d-block small"><input type="checkbox" name="delete_photos[]" value="{{ $photo }}"> Удалить</span></label>@endforeach</div></div>@endif
+    <div class="col-12"><label class="form-label">Добавить фотографии</label><input class="form-control" type="file" name="photos[]" accept=".jpg,.jpeg,.png,.webp" multiple></div><div class="col-12"><button class="btn btn-primary">Сохранить изменения</button></div></div>
+</form>
 @endsection
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const category = document.getElementById('category_id');
+    const subcategory = document.getElementById('subcategory_id');
+    function filterSubcategories() {
+        Array.from(subcategory.options).forEach(function (option) {
+            if (!option.value) return;
+            option.hidden = option.dataset.category !== category.value;
+            if (option.hidden && option.selected) subcategory.value = '';
+        });
+    }
+    category.addEventListener('change', filterSubcategories);
+    filterSubcategories();
+});
+</script>
+@endpush

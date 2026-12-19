@@ -2,151 +2,181 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Profile;
 use App\Models\Category;
 use App\Models\Portfolio;
+use App\Models\Profile;
+use App\Models\Service;
+use App\Models\ServiceType;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class ProfileController extends Controller
 {
     public function index()
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
         $user = Auth::user();
-        $profile = Profile::where('user_id', $user->id)->first();
-        if (!$profile) {
-            $profile = new Profile();
-            $profile->user_id = $user->id;
-            $profile->moderation_status = 'draft';
-            $profile->save();
-        }
-        $categories = Category::all();
-        $portfolio = Portfolio::where('profile_id', $profile->id)->orderBy('created_at', 'desc')->get();
-        return view('profile', compact('user', 'profile', 'categories', 'portfolio'));
+        $profile = Profile::firstOrCreate(['user_id' => $user->id], ['moderation_status' => 'draft']);
+        $categories = Category::where('is_active', true)
+            ->with(['subcategories' => fn ($query) => $query->where('is_active', true)])
+            ->orderBy('name')
+            ->get();
+        $portfolio = Portfolio::where('profile_id', $profile->id)->latest('created_at')->get();
+        $services = Service::with('serviceType.subcategory.category')->where('executor_id', $user->id)->get();
+        $serviceTypes = ServiceType::where('is_active', true)
+            ->whereHas('subcategory', fn ($query) => $query->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)))
+            ->with('subcategory.category')
+            ->orderBy('name')
+            ->get();
+        $notifications = $user->notifications()->limit(5)->get();
+        $unreadCount = $user->notifications()->where('is_read', false)->count();
+
+        return view('profile', compact('user', 'profile', 'categories', 'portfolio', 'services', 'serviceTypes', 'notifications', 'unreadCount'));
     }
+
     public function update(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
         $user = Auth::user();
-        $is_executor = $user->category_id !== null;
+        $isExecutor = $user->isExecutor();
+        $oldProfile = $user->profile;
+        $profileNeedsReview = $isExecutor && (
+            $user->organization_name !== $request->organization_name
+            || $user->city !== $request->city
+            || (string) $user->category_id !== (string) $request->category_id
+            || $oldProfile?->description !== $request->description
+            || $request->hasFile('avatar')
+        );
+
         $request->validate([
-            'surname' => ['required', 'regex:/^[А-Яа-яЁё\s\-]+$/u', 'min:2', 'max:50'],
-            'name' => ['required', 'regex:/^[А-Яа-яЁё\s\-]+$/u', 'min:2', 'max:50'],
-            'patronymic' => ['required', 'regex:/^[А-Яа-яЁё\s]+$/u', 'max:100'],
-            'organization_name' => ['nullable', 'max:150'],
-            'city' => $is_executor ? ['required', 'max:100'] : ['nullable', 'max:100'],
+            'surname' => ['required', 'regex:/^[А-Яа-яЁё\s\-]+$/u', 'max:50'],
+            'name' => ['required', 'regex:/^[А-Яа-яЁё\s\-]+$/u', 'max:50'],
+            'patronymic' => ['nullable', 'regex:/^[А-Яа-яЁё\s\-]*$/u', 'max:100'],
             'phone' => ['required', 'regex:/^[0-9]+$/', 'min:10', 'max:20'],
-            'email' => ['required', 'email:rfc,dns', 'max:100', 'unique:users,email,' . Auth::id()],
-            'category_id' => $is_executor ? ['required', 'exists:categories,id'] : ['nullable', 'exists:categories,id'],
-            'description' => $is_executor ? ['required', 'max:2000'] : ['nullable', 'max:2000'],
-            'avatar' => ['nullable', 'image', 'max:2048'],
-        ],
-            [
-                'required' => 'Поле обязательно для заполнения',
-                'email.email' => 'Некорректный формат почты',
-                'email.unique' => 'Такая почта уже зарегистрирована',
-                'surname.regex' => 'Фамилия может содержать только кириллицу, пробелы и тире',
-                'name.regex' => 'Имя может содержать только кириллицу, пробелы и тире',
-                'patronymic.regex' => 'Отчество может содержать только кириллицу и пробелы',
-                'phone.regex' => 'Телефон может содержать только цифры',
-                'category_id.exists' => 'Такой категории не существует',
-                'avatar.image' => 'Файл должен быть изображением',
-                'avatar.max' => 'Размер файла не более 2 МБ',
-            ]);
+            'email' => ['required', 'email', 'max:100', 'unique:users,email,' . $user->id],
+            'organization_name' => ['nullable', 'max:150'],
+            'city' => [$isExecutor ? 'required' : 'nullable', 'max:100'],
+            'category_id' => [$isExecutor ? 'required' : 'nullable', 'exists:categories,id'],
+            'description' => [$isExecutor ? 'required' : 'nullable', 'max:3000'],
+            'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'required' => 'Поле обязательно для заполнения',
+            'email.email' => 'Некорректный формат почты',
+            'email.unique' => 'Такая почта уже зарегистрирована',
+            'phone.regex' => 'Телефон может содержать только цифры',
+            'avatar.image' => 'Файл должен быть изображением',
+            'avatar.mimes' => 'Разрешены JPG, JPEG, PNG и WEBP',
+            'avatar.max' => 'Размер файла не более 5 МБ',
+        ]);
+
+        if ($isExecutor) {
+            Category::where('is_active', true)->findOrFail($request->category_id);
+        }
+
         $user->surname = $request->surname;
         $user->name = $request->name;
-        $user->patronymic = $request->patronymic;
-        $user->organization_name = $request->organization_name;
-        $user->city = $request->city;
+        $user->patronymic = $request->patronymic ?? '';
         $user->phone = $request->phone;
         $user->email = $request->email;
-        if ($is_executor) {
+
+        if ($isExecutor) {
+            $user->organization_name = $request->organization_name;
+            $user->city = $request->city;
             $user->category_id = $request->category_id;
         }
         $user->save();
-        $profile = Profile::where('user_id', $user->id)->first();
-        if (!$profile) {
-            $profile = new Profile();
-            $profile->user_id = $user->id;
-            $profile->moderation_status = 'draft';
+
+        $profile = Profile::firstOrCreate(['user_id' => $user->id], ['moderation_status' => 'draft']);
+        if ($isExecutor) {
+            $profile->description = $request->description;
         }
-        $profile->description = $request->description;
+
         if ($request->hasFile('avatar')) {
             File::ensureDirectoryExists(public_path('images/avatars'));
-            $file = $request->file('avatar');
-            $filename = time() . '.' . $file->getClientOriginalExtension();
-            $file->move(public_path('images/avatars'), $filename);
+            $filename = Str::uuid() . '.' . $request->file('avatar')->extension();
+            $request->file('avatar')->move(public_path('images/avatars'), $filename);
             $profile->avatar_url = 'images/avatars/' . $filename;
         }
-        if ($profile->moderation_status === 'approved') {
-            $profile->moderation_status = 'draft';
-        }
-        if ($request->action === 'submit') {
+
+        if ($request->input('action') === 'submit' && $isExecutor) {
             $profile->moderation_status = 'pending';
+            $profile->moderation_comment = null;
             $profile->submitted_at = now();
+            $this->notifyAdmin('Новый профиль на модерации', 'Исполнитель ' . $user->surname . ' ' . $user->name . ' отправил профиль на проверку.');
+        } elseif ($isExecutor && $profile->moderation_status === 'approved' && $profileNeedsReview) {
+            $profile->moderation_status = 'draft';
+            $profile->moderated_at = null;
         }
+
         $profile->save();
-        return redirect()->route('profile');
+
+        return redirect()->route('profile')->with('success', 'Данные профиля сохранены.');
     }
+
+    public function updatePassword(Request $request)
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'min:6', 'confirmed'],
+        ], [
+            'current_password.current_password' => 'Текущий пароль указан неверно',
+            'password.confirmed' => 'Пароли не совпадают',
+            'password.min' => 'Пароль должен содержать не менее 6 символов',
+        ]);
+
+        $user = Auth::user();
+        $user->password = Hash::make($request->password);
+        $user->save();
+
+        return redirect()->route('profile')->with('success', 'Пароль изменён.');
+    }
+
     public function addPortfolio(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
-
         $request->validate([
-            'image' => ['required', 'image', 'max:2048'],
+            'image' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'description' => ['nullable', 'max:500'],
-        ],
-            [
-                'required' => 'Поле обязательно для заполнения',
-                'image.image' => 'Файл должен быть изображением',
-                'image.max' => 'Размер файла не более 2 МБ',
-            ]);
+        ], [
+            'image.image' => 'Файл должен быть изображением',
+            'image.mimes' => 'Разрешены JPG, JPEG, PNG и WEBP',
+            'image.max' => 'Размер файла не более 5 МБ',
+        ]);
 
-        $profile = Profile::where('user_id', Auth::id())->first();
-        if (!$profile) {
-            return redirect()->route('profile');
-        }
-
+        $profile = Profile::where('user_id', Auth::id())->firstOrFail();
         File::ensureDirectoryExists(public_path('images/portfolio'));
-        $file = $request->file('image');
-        $filename = time() . '_' . $file->getClientOriginalName();
-        $file->move(public_path('images/portfolio'), $filename);
+        $filename = Str::uuid() . '.' . $request->file('image')->extension();
+        $request->file('image')->move(public_path('images/portfolio'), $filename);
 
-        $item = new Portfolio();
-        $item->profile_id = $profile->id;
-        $item->image_url = 'images/portfolio/' . $filename;
-        $item->description = $request->description;
-        $item->created_at = now();
-        $item->save();
+        Portfolio::create([
+            'profile_id' => $profile->id,
+            'image_url' => 'images/portfolio/' . $filename,
+            'description' => $request->description,
+            'created_at' => now(),
+        ]);
 
-        return redirect()->route('profile');
+        return redirect()->route('profile')->with('success', 'Фотография добавлена в портфолио.');
     }
 
     public function deletePortfolio(Portfolio $portfolio)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
-
         $profile = Profile::where('user_id', Auth::id())->first();
-        if (!$profile || $portfolio->profile_id !== $profile->id) {
-            return redirect()->route('profile');
-        }
+        abort_unless($profile && $portfolio->profile_id === $profile->id, 403);
 
         if (file_exists(public_path($portfolio->image_url))) {
             unlink(public_path($portfolio->image_url));
         }
-
         $portfolio->delete();
 
-        return redirect()->route('profile');
+        return redirect()->route('profile')->with('success', 'Фотография удалена.');
+    }
+
+    private function notifyAdmin(string $title, string $message): void
+    {
+        $admin = User::whereHas('role', fn ($query) => $query->where('name', 'admin'))->first();
+        if ($admin) {
+            $this->notify($admin, $title, $message, 'moderation');
+        }
     }
 }

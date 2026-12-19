@@ -4,200 +4,158 @@ namespace App\Http\Controllers;
 
 use App\Models\Application;
 use App\Models\Category;
-use App\Models\Subcategory;
 use App\Models\Status;
+use App\Models\StatusHistory;
+use App\Models\Subcategory;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
 
 class ApplicationController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
+        $applications = Application::with(['category', 'subcategory', 'status'])
+            ->withCount('proposals')
+            ->where('customer_id', Auth::id());
+
+        if ($request->filled('status')) {
+            $applications->whereHas('status', fn ($query) => $query->where('name', $request->status));
         }
 
-        if (Auth::user()->category_id === null) {
-            $applications = Application::where('customer_id', Auth::id())
-                ->orderBy('created_at', 'desc')
-                ->get();
-        } else {
-            $open_status_id = Status::where('name', 'Открыта')->value('id');
-            $applications = Application::where('status_id', $open_status_id)
-                ->where('category_id', Auth::user()->category_id)
-                ->orderBy('created_at', 'desc')
-                ->get();
-        }
-
+        $applications = $applications->latest()->paginate(10)->withQueryString();
         return view('applications.index', compact('applications'));
     }
 
     public function create()
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
-
-        if (Auth::user()->category_id !== null) {
-            return redirect()->route('index');
-        }
-
-        $categories = Category::with('subcategories')->get();
-
+        $categories = Category::where('is_active', true)->with(['subcategories' => fn ($query) => $query->where('is_active', true)])->orderBy('name')->get();
         return view('applications.create', compact('categories'));
     }
 
     public function store(Request $request)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
-
-        if (Auth::user()->category_id !== null) {
-            return redirect()->route('index');
-        }
-
         $request->validate([
-            'title' => ['required', 'max:200'],
+            'title' => ['required', 'string', 'max:200'],
             'category_id' => ['required', 'exists:categories,id'],
             'subcategory_id' => ['required', 'exists:subcategories,id'],
-            'description' => ['required', 'max:5000'],
-            'city' => ['required', 'max:100'],
-            'address' => ['nullable', 'max:300'],
-            'desired_start_date' => ['nullable', 'date'],
-            'planned_end_date' => ['nullable', 'date', 'after_or_equal:desired_start_date'],
-            'budget_min' => ['nullable', 'numeric', 'min:0'],
-            'budget_max' => ['nullable', 'numeric', 'min:0', 'gte:budget_min'],
+            'description' => ['required', 'string', 'max:5000'],
+            'city' => ['required', 'string', 'max:100'],
+            'address' => ['required', 'string', 'max:300'],
+            'desired_start_date' => ['required', 'date', 'after_or_equal:today'],
+            'planned_end_date' => ['required', 'date', 'after_or_equal:desired_start_date'],
+            'budget_min' => ['required', 'numeric', 'min:0'],
+            'budget_max' => ['required', 'numeric', 'min:0', 'gte:budget_min'],
             'photos' => ['nullable', 'array', 'max:10'],
-            'photos.*' => ['image', 'max:2048'],
-        ],
-            [
-                'required' => 'Поле обязательно для заполнения',
-                'title.max' => 'Название не более 200 символов',
-                'description.max' => 'Описание не более 5000 символов',
-                'city.max' => 'Город не более 100 символов',
-                'address.max' => 'Адрес не более 300 символов',
-                'category_id.exists' => 'Такой категории не существует',
-                'subcategory_id.exists' => 'Такой подкатегории не существует',
-                'desired_start_date.date' => 'Некорректная дата начала',
-                'planned_end_date.date' => 'Некорректная дата завершения',
-                'planned_end_date.after_or_equal' => 'Дата завершения не может быть раньше даты начала',
-                'budget_min.numeric' => 'Бюджет должен быть числом',
-                'budget_min.min' => 'Бюджет не может быть отрицательным',
-                'budget_max.numeric' => 'Бюджет должен быть числом',
-                'budget_max.min' => 'Бюджет не может быть отрицательным',
-                'budget_max.gte' => 'Максимальный бюджет не может быть меньше минимального',
-                'photos.max' => 'Не более 10 фотографий',
-                'photos.*.image' => 'Файл должен быть изображением',
-                'photos.*.max' => 'Размер файла не более 2 МБ',
-            ]);
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+        ], [
+            'required' => 'Поле обязательно для заполнения',
+            'planned_end_date.after_or_equal' => 'Дата завершения не может быть раньше даты начала',
+            'desired_start_date.after_or_equal' => 'Дата начала не может быть в прошлом',
+            'budget_max.gte' => 'Максимальный бюджет не может быть меньше минимального',
+            'photos.max' => 'Можно добавить не более 10 фотографий',
+            'photos.*.mimes' => 'Разрешены JPG, JPEG, PNG и WEBP',
+            'photos.*.max' => 'Размер одного изображения не более 5 МБ',
+        ]);
 
-        $subcategory = Subcategory::find($request->subcategory_id);
+        $category = Category::where('is_active', true)->findOrFail($request->category_id);
+        $subcategory = Subcategory::where('is_active', true)->where('category_id', $category->id)->findOrFail($request->subcategory_id);
+        $status = Status::where('name', 'Открыта')->firstOrFail();
 
-        if ($subcategory->category_id != $request->category_id) {
-            return back()->withInput()->withErrors(['subcategory_id' => 'Подкатегория не относится к выбранной категории']);
+        $application = Application::create([
+            'customer_id' => Auth::id(),
+            'category_id' => $category->id,
+            'subcategory_id' => $subcategory->id,
+            'status_id' => $status->id,
+            'title' => $request->title,
+            'description' => $request->description,
+            'city' => $request->city,
+            'address' => $request->address,
+            'desired_start_date' => $request->desired_start_date,
+            'planned_end_date' => $request->planned_end_date,
+            'budget_min' => $request->budget_min,
+            'budget_max' => $request->budget_max,
+            'is_blocked' => false,
+        ]);
+
+        $this->saveApplicationPhotos($request, $application);
+        StatusHistory::create([
+            'application_id' => $application->id,
+            'old_status_id' => null,
+            'new_status_id' => $status->id,
+            'changed_by_user_id' => Auth::id(),
+            'changed_at' => now(),
+            'comment' => 'Заявка создана.',
+        ]);
+
+        $executors = User::whereHas('role', fn ($query) => $query->where('name', 'executor'))
+            ->where('is_blocked', false)
+            ->whereHas('profile', fn ($query) => $query->where('moderation_status', 'approved'))
+            ->where(function ($query) use ($category, $subcategory) {
+                $query->where('category_id', $category->id)
+                    ->orWhereHas('services.serviceType', fn ($service) => $service->where('subcategory_id', $subcategory->id));
+            })
+            ->get();
+        foreach ($executors as $executor) {
+            $this->notify($executor, 'Новая заявка', 'Появилась новая заявка «' . $application->title . '» в городе ' . $application->city . '.', 'application');
         }
 
-        $application = new Application();
-        $application->customer_id = Auth::id();
-        $application->category_id = $subcategory->category_id;
-        $application->subcategory_id = $subcategory->id;
-        $application->status_id = Status::where('name', 'Открыта')->value('id');
-        $application->title = $request->title;
-        $application->description = $request->description;
-        $application->city = $request->city;
-        $application->address = $request->address;
-        $application->desired_start_date = $request->desired_start_date;
-        $application->planned_end_date = $request->planned_end_date;
-        $application->budget_min = $request->budget_min;
-        $application->budget_max = $request->budget_max;
-        $application->save();
+        return redirect()->route('applications.index')->with('success', 'Заявка создана и опубликована.');
+    }
 
-        if ($request->hasFile('photos')) {
-            $paths = [];
-            File::ensureDirectoryExists(public_path('images/applications/' . $application->id));
-            foreach ($request->file('photos') as $file) {
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $file->move(public_path('images/applications/' . $application->id), $filename);
-                $paths[] = 'images/applications/' . $application->id . '/' . $filename;
-            }
-            $application->photo_urls = $paths;
-            $application->save();
-        }
-
-        return redirect()->route('applications.index');
+    public function show(Application $application)
+    {
+        abort_unless($application->customer_id === Auth::id(), 403);
+        $application->load(['category', 'subcategory', 'status', 'proposals.executor.profile', 'steps.stage', 'statusHistory.oldStatus', 'statusHistory.newStatus', 'review']);
+        return view('applications.show', compact('application'));
     }
 
     public function edit(Application $application)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
+        abort_unless($application->customer_id === Auth::id(), 403);
+        abort_if($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists(), 403);
+        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
 
-        if ($application->customer_id !== Auth::id()) {
-            return redirect()->route('applications.index');
-        }
-
-        $allowed = Status::whereIn('name', ['Открыта', 'Выбор исполнителя'])->pluck('id')->toArray();
-        if (!in_array($application->status_id, $allowed)) {
-            return redirect()->route('applications.index');
-        }
-
-        $categories = Category::with('subcategories')->get();
-
+        $categories = Category::where('is_active', true)->with(['subcategories' => fn ($query) => $query->where('is_active', true)])->orderBy('name')->get();
         return view('applications.edit', compact('application', 'categories'));
     }
 
     public function update(Request $request, Application $application)
     {
-        if (!Auth::check()) {
-            return redirect()->route('auth');
-        }
-
-        if ($application->customer_id !== Auth::id()) {
-            return redirect()->route('applications.index');
-        }
-
-        $allowed = Status::whereIn('name', ['Открыта', 'Выбор исполнителя'])->pluck('id')->toArray();
-        if (!in_array($application->status_id, $allowed)) {
-            return redirect()->route('applications.index');
-        }
+        abort_unless($application->customer_id === Auth::id(), 403);
+        abort_if($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists(), 403);
+        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
 
         $request->validate([
-            'title' => ['required', 'max:200'],
+            'title' => ['required', 'string', 'max:200'],
             'category_id' => ['required', 'exists:categories,id'],
             'subcategory_id' => ['required', 'exists:subcategories,id'],
-            'description' => ['required', 'max:5000'],
-            'city' => ['required', 'max:100'],
-            'address' => ['nullable', 'max:300'],
-            'desired_start_date' => ['nullable', 'date'],
-            'planned_end_date' => ['nullable', 'date', 'after_or_equal:desired_start_date'],
-            'budget_min' => ['nullable', 'numeric', 'min:0'],
-            'budget_max' => ['nullable', 'numeric', 'min:0', 'gte:budget_min'],
+            'description' => ['required', 'string', 'max:5000'],
+            'city' => ['required', 'string', 'max:100'],
+            'address' => ['required', 'string', 'max:300'],
+            'desired_start_date' => ['required', 'date', 'after_or_equal:today'],
+            'planned_end_date' => ['required', 'date', 'after_or_equal:desired_start_date'],
+            'budget_min' => ['required', 'numeric', 'min:0'],
+            'budget_max' => ['required', 'numeric', 'min:0', 'gte:budget_min'],
             'photos' => ['nullable', 'array', 'max:10'],
-            'photos.*' => ['image', 'max:2048'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
             'delete_photos' => ['nullable', 'array'],
-        ],
-            [
-                'required' => 'Поле обязательно для заполнения',
-                'title.max' => 'Название не более 200 символов',
-                'description.max' => 'Описание не более 5000 символов',
-                'category_id.exists' => 'Такой категории не существует',
-                'subcategory_id.exists' => 'Такой подкатегории не существует',
-                'planned_end_date.after_or_equal' => 'Дата завершения не может быть раньше даты начала',
-                'budget_max.gte' => 'Максимальный бюджет не может быть меньше минимального',
-                'photos.max' => 'Не более 10 фотографий',
-                'photos.*.image' => 'Файл должен быть изображением',
-                'photos.*.max' => 'Размер файла не более 2 МБ',
-            ]);
+            'delete_photos.*' => ['string'],
+        ], [
+            'required' => 'Поле обязательно для заполнения',
+            'planned_end_date.after_or_equal' => 'Дата завершения не может быть раньше даты начала',
+            'desired_start_date.after_or_equal' => 'Дата начала не может быть в прошлом',
+            'budget_max.gte' => 'Максимальный бюджет не может быть меньше минимального',
+            'photos.*.mimes' => 'Разрешены JPG, JPEG, PNG и WEBP',
+            'photos.*.max' => 'Размер одного изображения не более 5 МБ',
+        ]);
 
-        $subcategory = Subcategory::find($request->subcategory_id);
-        if ($subcategory->category_id != $request->category_id) {
-            return back()->withInput()->withErrors(['subcategory_id' => 'Подкатегория не относится к выбранной категории']);
-        }
+        $category = Category::where('is_active', true)->findOrFail($request->category_id);
+        $subcategory = Subcategory::where('is_active', true)->where('category_id', $category->id)->findOrFail($request->subcategory_id);
 
-        $application->category_id = $subcategory->category_id;
+        $application->category_id = $category->id;
         $application->subcategory_id = $subcategory->id;
         $application->title = $request->title;
         $application->description = $request->description;
@@ -209,29 +167,126 @@ class ApplicationController extends Controller
         $application->budget_max = $request->budget_max;
 
         $paths = $application->photo_urls ?? [];
-
-        if ($request->delete_photos) {
+        if ($request->filled('delete_photos')) {
             foreach ($request->delete_photos as $path) {
-                if (($key = array_search($path, $paths)) !== false) {
-                    unset($paths[$key]);
+                if (in_array($path, $paths, true)) {
+                    $paths = array_values(array_diff($paths, [$path]));
                     if (file_exists(public_path($path))) {
                         unlink(public_path($path));
                     }
                 }
             }
-            $paths = array_values($paths);
-        }
-        if ($request->hasFile('photos')) {
-            File::ensureDirectoryExists(public_path('images/applications/' . $application->id));
-            foreach ($request->file('photos') as $file) {
-                $filename = time() . '_' . $file->getClientOriginalName();
-                $file->move(public_path('images/applications/' . $application->id), $filename);
-                $paths[] = 'images/applications/' . $application->id . '/' . $filename;
-            }
         }
         $application->photo_urls = $paths;
         $application->save();
 
-        return redirect()->route('applications.index');
+        $this->saveApplicationPhotos($request, $application);
+        return redirect()->route('applications.show', $application)->with('success', 'Заявка обновлена.');
+    }
+
+    public function cancel(Application $application)
+    {
+        abort_unless($application->customer_id === Auth::id(), 403);
+        abort_if($application->is_blocked, 403, 'Заявка заблокирована администратором.');
+        abort_if($application->proposals()->where('status', 'Принято')->exists(), 403, 'После выбора исполнителя отмена возможна через обращение в поддержку.');
+        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
+
+        $this->changeApplicationStatus($application, 'Отменена', 'Заявка отменена заказчиком.');
+        $pendingProposals = $application->proposals()->where('status', 'Ожидает рассмотрения')->with('executor')->get();
+        $application->proposals()->where('status', 'Ожидает рассмотрения')->update([
+            'status' => 'Отклонено',
+            'updated_at' => now(),
+        ]);
+        foreach ($pendingProposals as $proposal) {
+            if ($proposal->executor) {
+                $this->notify($proposal->executor, 'Заявка отменена', 'Заказчик отменил заявку «' . $application->title . '».', 'application');
+            }
+        }
+
+        return redirect()->route('applications.show', $application)->with('success', 'Заявка отменена.');
+    }
+
+    public function chooseExecutor(Application $application)
+    {
+        abort_unless($application->customer_id === Auth::id(), 403);
+        abort_unless($application->status?->name === 'Открыта' && !$application->is_blocked, 403);
+        abort_unless($application->proposals()->where('status', 'Ожидает рассмотрения')->exists(), 422, 'Сначала получите хотя бы одно предложение.');
+
+        $this->changeApplicationStatus($application, 'Выбор исполнителя', 'Заказчик перешёл к выбору исполнителя.');
+        foreach ($application->proposals()->where('status', 'Ожидает рассмотрения')->with('executor')->get() as $proposal) {
+            if ($proposal->executor) {
+                $this->notify($proposal->executor, 'Заказчик выбирает исполнителя', 'Заказчик рассматривает предложения по заявке «' . $application->title . '».', 'proposal');
+            }
+        }
+        return redirect()->route('applications.show', $application)->with('success', 'Выберите подходящее предложение.');
+    }
+
+    public function available(Request $request)
+    {
+        $user = Auth::user();
+        $canPropose = $user->profile?->moderation_status === 'approved';
+
+        $applications = Application::with(['category', 'subcategory', 'status', 'customer', 'proposals' => fn ($query) => $query->where('executor_id', $user->id)])
+            ->withCount('proposals')
+            ->where('is_blocked', false)
+            ->whereHas('category', fn ($query) => $query->where('is_active', true))
+            ->whereHas('subcategory', fn ($query) => $query->where('is_active', true))
+            ->whereHas('status', fn ($query) => $query->where('name', 'Открыта'))
+            ->whereHas('subcategory.serviceTypes.services', fn ($service) => $service->where('executor_id', $user->id)
+                ->where('is_active', true)
+                ->whereHas('serviceType', fn ($type) => $type->where('is_active', true)));
+
+        if ($request->filled('category_id')) {
+            $applications->where('category_id', $request->category_id);
+        }
+        if ($request->filled('subcategory_id')) {
+            $applications->where('subcategory_id', $request->subcategory_id);
+        }
+        if ($request->filled('city')) {
+            $applications->where('city', 'like', '%' . $request->city . '%');
+        }
+        if ($request->filled('created_date')) {
+            $applications->whereDate('created_at', $request->created_date);
+        }
+        if ($request->filled('budget_min')) {
+            $applications->where('budget_max', '>=', $request->budget_min);
+        }
+        if ($request->filled('budget_max')) {
+            $applications->where('budget_min', '<=', $request->budget_max);
+        }
+
+        $applications = $applications->latest()->paginate(10)->withQueryString();
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $subcategories = Subcategory::where('is_active', true)->orderBy('name')->get();
+
+        return view('applications.available', compact('applications', 'categories', 'subcategories', 'canPropose'));
+    }
+
+    public function executorOrders()
+    {
+        $proposals = Auth::user()->proposals()
+            ->where('status', 'Принято')
+            ->with(['application.customer', 'application.category', 'application.subcategory', 'application.status', 'application.steps.stage'])
+            ->latest('sent_at')
+            ->paginate(10);
+
+        return view('applications.executor-orders', compact('proposals'));
+    }
+
+    private function saveApplicationPhotos(Request $request, Application $application): void
+    {
+        if (!$request->hasFile('photos')) {
+            return;
+        }
+
+        $paths = $application->photo_urls ?? [];
+        File::ensureDirectoryExists(public_path('images/applications/' . $application->id));
+        foreach ($request->file('photos') as $file) {
+            $filename = Str::uuid() . '.' . $file->extension();
+            $file->move(public_path('images/applications/' . $application->id), $filename);
+            $paths[] = 'images/applications/' . $application->id . '/' . $filename;
+        }
+        $application->photo_urls = $paths;
+        $application->save();
     }
 }
