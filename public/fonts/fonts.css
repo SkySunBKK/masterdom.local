@@ -1,0 +1,39 @@
+/*
+ * МЕСТО ДЛЯ ТВОИХ ШРИФТОВ
+ * Положи сюда файлы WOFF2 и раскомментируй/настрой нужные @font-face.
+ * В макете сейчас используется системный Arial как fallback.
+ */
+
+/* Пример: замени имена файлов на свои и оставь нужные веса.
+@font-face {
+    font-family: "Masterdom";
+    src: url("./your-font-regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Masterdom";
+    src: url("./your-font-medium.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Masterdom";
+    src: url("./your-font-semibold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Masterdom";
+    src: url("./your-font-bold.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 700 900;
+    font-display: swap;
+}
+*/

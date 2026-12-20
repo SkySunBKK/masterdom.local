@@ -1,60 +1,107 @@
-/* МастерДом — дизайн-токены. Здесь можно менять всю палитру сайта. */
+/*
+ * MASTERDOM — цветовые токены по референсам Frame 8 (light) и Frame 9 (dark).
+ * Кнопки сохраняют цвета из макетов. Тёмные поверхности немного светлее чистого чёрного.
+ */
 :root {
     color-scheme: light;
-    --md-bg: #f5f7f4;
-    --md-surface: #ffffff;
-    --md-surface-soft: #f8faf7;
-    --md-surface-muted: #edf2ed;
-    --md-text: #27322c;
-    --md-heading: #17231c;
-    --md-muted: #6d7971;
-    --md-line: #e1e8e1;
-    --md-line-strong: #cbd6cc;
-    --md-primary: #315b4c;
-    --md-primary-hover: #264b3e;
-    --md-primary-button: #315b4c;
-    --md-primary-button-hover: #264b3e;
-    --md-success-button: #3d7658;
-    --md-danger-button: #a64b46;
-    --md-primary-soft: #e7f0e9;
-    --md-accent: #bd8963;
-    --md-danger: #a64b46;
-    --md-success: #3d7658;
-    --md-warning: #9a6b27;
-    --md-shadow: 0 12px 32px rgba(31, 48, 37, 0.055);
-    --md-shadow-small: 0 3px 12px rgba(31, 48, 37, 0.045);
-    --md-focus: 0 0 0 3px rgba(49, 91, 76, 0.14);
+
+    /* Светлая тема — Frame 8 */
+    --md-bg: #F6F0EC;
+    --md-surface: #FFFFFF;
+    --md-surface-soft: #FBF8F6;
+    --md-surface-muted: #FFE3E3;
+    --md-card-surface: #FFFFFF;
+    --md-navbar-bg: #FFFFFF;
+    --md-nav-text: #111111;
+    --md-text: #1A293B;
+    --md-heading: #1A293B;
+    --md-muted: #666666;
+    --md-line: #E8DFDA;
+    --md-line-strong: #D7CBC4;
+
+    --md-primary: #264778;
+    --md-primary-hover: #1F3E69;
+    --md-primary-button: #264778;
+    --md-primary-button-hover: #203F70;
+    --md-secondary: #315B4C;
+    --md-secondary-button: #315B4C;
+    --md-secondary-button-hover: #294F42;
+    --md-accent: #315B4C;
+    --md-secondary-soft: #EAF0EC;
+    --md-pink-soft: #FFE3E3;
+
+    --md-danger: #A64E4A;
+    --md-success: #315B4C;
+    --md-warning: #9A6B27;
+    --md-button-text: #FFFFFF;
+    --md-button-icon-filter: brightness(0) invert(1);
+    --md-icon-filter: none;
+
+    --md-shadow: 0 8px 26px rgba(32, 29, 30, .055);
+    --md-shadow-small: 0 2px 10px rgba(32, 29, 30, .035);
+    --md-focus: 0 0 0 3px rgba(38, 71, 120, .16);
+
     --md-radius: 16px;
     --md-radius-small: 10px;
-    --md-radius-large: 22px;
-    --md-content-width: 1200px;
-    --md-icon-filter: none;
+    --md-radius-large: 25px;
+    --md-pill: 999px;
+    --md-content-width: 1180px;
+    --md-font-family: "Masterdom", Arial, sans-serif;
+
+    /* Bootstrap 5 theme variables */
+    --bs-primary: #264778;
+    --bs-primary-rgb: 38, 71, 120;
+    --bs-body-bg: #F6F0EC;
+    --bs-body-color: #1A293B;
+    --bs-border-color: #E8DFDA;
+    --bs-link-color: #264778;
+    --bs-link-hover-color: #1F3E69;
 }
 
 html[data-theme="dark"] {
     color-scheme: dark;
-    --md-bg: #171d19;
-    --md-surface: #202923;
-    --md-surface-soft: #242f28;
-    --md-surface-muted: #29362e;
-    --md-text: #dce5de;
-    --md-heading: #f1f5f1;
-    --md-muted: #a1afa5;
-    --md-line: #35443a;
-    --md-line-strong: #4a5b4e;
-    --md-primary: #83b69a;
-    --md-primary-hover: #a0c9b0;
-    --md-primary-button: #477a5e;
-    --md-primary-button-hover: #5b8d70;
-    --md-success-button: #3d7658;
-    --md-danger-button: #a64b46;
-    --md-primary-soft: #2b4034;
-    --md-accent: #d2a27d;
-    --md-danger: #e08b83;
-    --md-success: #8fc5a1;
-    --md-warning: #e2b875;
-    --md-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
-    --md-shadow-small: 0 4px 14px rgba(0, 0, 0, 0.16);
-    --md-focus: 0 0 0 3px rgba(131, 182, 154, 0.19);
+
+    /* Тёмная тема — Frame 9. Фон оставлен #282828, карточки — мягкий графит. */
+    --md-bg: #282828;
+    --md-surface: #141414;
+    --md-surface-soft: #1D1D1D;
+    --md-surface-muted: #483F3F;
+    --md-card-surface: #141414;
+    --md-navbar-bg: #111111;
+    --md-nav-text: #FFFFFF;
+    --md-text: #F4F4F4;
+    --md-heading: #FFFFFF;
+    --md-muted: #A6A6A6;
+    --md-line: #3D3D3D;
+    --md-line-strong: #555050;
+
+    --md-primary: #6BA6FF;
+    --md-primary-hover: #82B5FF;
+    --md-primary-button: #6BA6FF;
+    --md-primary-button-hover: #78AEFF;
+    --md-secondary: #48FFBD;
+    --md-secondary-button: #7DE1BD;
+    --md-secondary-button-hover: #8BE9CA;
+    --md-accent: #48FFBD;
+    --md-secondary-soft: #233A32;
+    --md-pink-soft: #483F3F;
+
+    --md-danger: #F08B87;
+    --md-success: #7DE1BD;
+    --md-warning: #E8BF73;
+    --md-button-text: #101318;
+    --md-button-icon-filter: none;
     --md-icon-filter: brightness(0) invert(1);
+
+    --md-shadow: 0 8px 26px rgba(0, 0, 0, .16);
+    --md-shadow-small: 0 2px 10px rgba(0, 0, 0, .12);
+    --md-focus: 0 0 0 3px rgba(107, 166, 255, .22);
+
+    --bs-primary: #6BA6FF;
+    --bs-primary-rgb: 107, 166, 255;
+    --bs-body-bg: #282828;
+    --bs-body-color: #F4F4F4;
+    --bs-border-color: #3D3D3D;
+    --bs-link-color: #6BA6FF;
+    --bs-link-hover-color: #82B5FF;
 }

@@ -8,12 +8,13 @@
     <script src="{{ asset('js/theme.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/variables.css') }}">
+    <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/custom.css') }}">
     @stack('styles')
 </head>
-<body>
+<body class="@yield('body_class')">
 @include('layout.navbar')
-<main class="container page-container">
+<main class="@yield('main_class', 'container page-container')">
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show mt-3" role="alert">
             {{ session('success') }}
@@ -38,8 +39,8 @@
     @endif
     @yield('content')
 </main>
-<footer class="site-footer mt-5">
-    <div class="container py-4 d-flex flex-wrap justify-content-between gap-2">
+<footer class="site-footer">
+    <div class="footer-inner">
         <span>© {{ date('Y') }} МастерДом</span>
         <span>Платформа заказа строительных и ремонтных услуг</span>
         <a href="{{ route('contacts') }}">Связаться с нами</a>
