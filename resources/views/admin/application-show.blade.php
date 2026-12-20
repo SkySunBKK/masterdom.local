@@ -2,7 +2,7 @@
 @section('title', 'Заявка #' . $application->id . ' — Администратор')
 @section('content')
 <div class="page-heading">
-    <a href="{{ route('admin.applications') }}" class="text-link">← Все заявки</a>
+    <a href="{{ route('admin.applications') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Все заявки</a>
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-3">
         <div><span class="eyebrow">Заявка #{{ $application->id }}</span><h1>{{ $application->title }}</h1><p class="text-secondary mb-0">{{ $application->category->name }} / {{ $application->subcategory->name }} · {{ $application->created_at->format('d.m.Y H:i') }}</p></div>
         <span class="badge text-bg-warning status-large">{{ $application->status->name }}</span>
@@ -68,7 +68,7 @@
             @endforelse
         </div>
         @if($application->review)
-            <div class="simple-card mt-4"><h2 class="h5">Отзыв</h2><div class="rating-line">{{ str_repeat('★', $application->review->rating) }}</div><p>{{ $application->review->comment }}</p><p class="small text-muted mb-0">Исполнитель: {{ $application->review->executor->login }} · {{ $application->review->is_hidden ? 'Скрыт' : 'Опубликован' }}</p></div>
+            <div class="simple-card mt-4"><h2 class="h5">Отзыв</h2><div class="rating-line">@for($star = 1; $star <= $application->review->rating; $star++)<x-icon name="star-filled" />@endfor</div><p>{{ $application->review->comment }}</p><p class="small text-muted mb-0">Исполнитель: {{ $application->review->executor->login }} · {{ $application->review->is_hidden ? 'Скрыт' : 'Опубликован' }}</p></div>
         @endif
     </div>
 </div>

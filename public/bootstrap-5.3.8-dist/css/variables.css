@@ -1,0 +1,60 @@
+/* МастерДом — дизайн-токены. Здесь можно менять всю палитру сайта. */
+:root {
+    color-scheme: light;
+    --md-bg: #f5f7f4;
+    --md-surface: #ffffff;
+    --md-surface-soft: #f8faf7;
+    --md-surface-muted: #edf2ed;
+    --md-text: #27322c;
+    --md-heading: #17231c;
+    --md-muted: #6d7971;
+    --md-line: #e1e8e1;
+    --md-line-strong: #cbd6cc;
+    --md-primary: #315b4c;
+    --md-primary-hover: #264b3e;
+    --md-primary-button: #315b4c;
+    --md-primary-button-hover: #264b3e;
+    --md-success-button: #3d7658;
+    --md-danger-button: #a64b46;
+    --md-primary-soft: #e7f0e9;
+    --md-accent: #bd8963;
+    --md-danger: #a64b46;
+    --md-success: #3d7658;
+    --md-warning: #9a6b27;
+    --md-shadow: 0 12px 32px rgba(31, 48, 37, 0.055);
+    --md-shadow-small: 0 3px 12px rgba(31, 48, 37, 0.045);
+    --md-focus: 0 0 0 3px rgba(49, 91, 76, 0.14);
+    --md-radius: 16px;
+    --md-radius-small: 10px;
+    --md-radius-large: 22px;
+    --md-content-width: 1200px;
+    --md-icon-filter: none;
+}
+
+html[data-theme="dark"] {
+    color-scheme: dark;
+    --md-bg: #171d19;
+    --md-surface: #202923;
+    --md-surface-soft: #242f28;
+    --md-surface-muted: #29362e;
+    --md-text: #dce5de;
+    --md-heading: #f1f5f1;
+    --md-muted: #a1afa5;
+    --md-line: #35443a;
+    --md-line-strong: #4a5b4e;
+    --md-primary: #83b69a;
+    --md-primary-hover: #a0c9b0;
+    --md-primary-button: #477a5e;
+    --md-primary-button-hover: #5b8d70;
+    --md-success-button: #3d7658;
+    --md-danger-button: #a64b46;
+    --md-primary-soft: #2b4034;
+    --md-accent: #d2a27d;
+    --md-danger: #e08b83;
+    --md-success: #8fc5a1;
+    --md-warning: #e2b875;
+    --md-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    --md-shadow-small: 0 4px 14px rgba(0, 0, 0, 0.16);
+    --md-focus: 0 0 0 3px rgba(131, 182, 154, 0.19);
+    --md-icon-filter: brightness(0) invert(1);
+}

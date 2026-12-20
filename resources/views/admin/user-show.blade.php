@@ -5,7 +5,7 @@
 @php($statusNames = ['draft' => 'Черновик', 'pending' => 'На модерации', 'approved' => 'Одобрен', 'rejected' => 'Отклонён', 'blocked' => 'Заблокирован'])
 
 <div class="page-heading">
-    <a href="{{ route('admin.users') }}" class="text-link">← Все пользователи</a>
+    <a href="{{ route('admin.users') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Все пользователи</a>
     <h1 class="mt-3">{{ $user->surname }} {{ $user->name }} {{ $user->patronymic }}</h1>
     <p class="text-secondary mb-0">{{ $user->login }} · {{ $user->email }} · {{ $user->phone }}</p>
 </div>

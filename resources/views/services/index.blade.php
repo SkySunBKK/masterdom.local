@@ -10,14 +10,14 @@
         <div class="col-md-2"><label class="form-label">Город исполнителя</label><input class="form-control" name="city" value="{{ request('city') }}"></div>
         <div class="col-md-1"><label class="form-label">От, ₽</label><input class="form-control" type="number" min="0" name="price_min" value="{{ request('price_min') }}"></div>
         <div class="col-md-1"><label class="form-label">До, ₽</label><input class="form-control" type="number" min="0" name="price_max" value="{{ request('price_max') }}"></div>
-        <div class="col-md-1 d-flex align-items-end"><button class="btn btn-primary w-100">Найти</button></div>
+        <div class="col-md-1 d-flex align-items-end"><button class="btn btn-primary w-100"><x-icon name="search" />Найти</button></div>
     </div>
 </form>
 <div class="row g-3">
     @forelse($serviceTypes as $serviceType)
         <div class="col-md-6 col-lg-4"><a href="{{ route('services.show', $serviceType) }}" class="service-card service-card-link h-100 text-decoration-none d-block">
-            @if($serviceType->services->first()?->image_url)<img src="{{ asset($serviceType->services->first()->image_url) }}" alt="{{ $serviceType->name }}" class="service-image">@else<div class="service-image service-placeholder">⌂</div>@endif
-            <div class="p-3"><div class="small text-muted">{{ $serviceType->subcategory->category->name }} · {{ $serviceType->subcategory->name }}</div><h2 class="h5 mt-2">{{ $serviceType->name }}</h2><p class="small text-secondary">{{ Str::limit($serviceType->description, 130) }}</p><div class="d-flex justify-content-between align-items-center gap-2"><strong>@if($serviceType->min_price !== null)от {{ number_format($serviceType->min_price, 0, ',', ' ') }} ₽@elseСтоимость по договорённости@endif</strong><span class="small text-muted">{{ $serviceType->executor_count }} {{ $serviceType->executor_count == 1 ? 'исполнитель' : (in_array($serviceType->executor_count % 10, [2,3,4]) && !in_array($serviceType->executor_count % 100, [12,13,14]) ? 'исполнителя' : 'исполнителей') }}</span></div><div class="text-link mt-3">Посмотреть предложения →</div></div>
+            @if($serviceType->services->first()?->image_url)<img src="{{ asset($serviceType->services->first()->image_url) }}" alt="{{ $serviceType->name }}" class="service-image">@else<div class="service-image service-placeholder"><x-icon name="service" class="icon-slot--large" /></div>@endif
+            <div class="p-3"><div class="small text-muted">{{ $serviceType->subcategory->category->name }} · {{ $serviceType->subcategory->name }}</div><h2 class="h5 mt-2">{{ $serviceType->name }}</h2><p class="small text-secondary">{{ Str::limit($serviceType->description, 130) }}</p><div class="d-flex justify-content-between align-items-center gap-2"><strong>@if($serviceType->min_price !== null)от {{ number_format($serviceType->min_price, 0, ',', ' ') }} ₽@elseСтоимость по договорённости@endif</strong><span class="small text-muted">{{ $serviceType->executor_count }} {{ $serviceType->executor_count == 1 ? 'исполнитель' : (in_array($serviceType->executor_count % 10, [2,3,4]) && !in_array($serviceType->executor_count % 100, [12,13,14]) ? 'исполнителя' : 'исполнителей') }}</span></div><div class="text-link mt-3">Посмотреть предложения <x-icon name="arrow-right" class="icon-after" /></div></div>
         </a></div>
     @empty
         <div class="col-12"><div class="empty-state">По выбранным параметрам услуги не найдены.</div></div>

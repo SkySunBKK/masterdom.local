@@ -80,9 +80,9 @@
                     @endif
 
                     <div class="col-12 d-flex flex-wrap gap-2">
-                        <button class="btn btn-primary" name="action" value="save">Сохранить</button>
+                        <button class="btn btn-primary" name="action" value="save"><x-icon name="check" />Сохранить</button>
                         @if($user->isExecutor() && in_array($profile->moderation_status, ['draft', 'rejected'], true))
-                            <button class="btn btn-outline-primary" name="action" value="submit">Сохранить и отправить на модерацию</button>
+                            <button class="btn btn-outline-primary" name="action" value="submit"><x-icon name="check" />Сохранить и отправить на модерацию</button>
                         @endif
                     </div>
                 </div>
@@ -105,7 +105,7 @@
                     <label class="form-label">Повторите новый пароль</label>
                     <input type="password" class="form-control" name="password_confirmation" required>
                 </div>
-                <button class="btn btn-outline-primary">Изменить пароль</button>
+                <button class="btn btn-outline-primary"><x-icon name="edit" />Изменить пароль</button>
             </form>
         </div>
     </div>
@@ -140,7 +140,7 @@
                     @if(!$notification->is_read)
                         <form method="post" action="{{ route('notifications.read', $notification) }}">
                             @csrf
-                            <button class="btn btn-sm btn-outline-primary">Отметить прочитанным</button>
+                            <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Отметить прочитанным</button>
                         </form>
                     @endif
                 </div>
@@ -163,7 +163,7 @@
                                 @endif
                                 <form method="post" action="{{ route('profile.portfolio.delete', $item) }}" class="p-2" onsubmit="return confirm('Удалить фотографию?')">
                                     @csrf
-                                    <button class="btn btn-sm btn-outline-danger w-100">Удалить</button>
+                                    <button class="btn btn-sm btn-outline-danger w-100"><x-icon name="delete" />Удалить</button>
                                 </form>
                             </div>
                         </div>
@@ -181,7 +181,7 @@
                         <label class="form-label">Описание</label>
                         <input class="form-control" name="description" maxlength="500">
                     </div>
-                    <button class="btn btn-outline-primary btn-sm">Добавить в портфолио</button>
+                    <button class="btn btn-outline-primary btn-sm"><x-icon name="upload" />Добавить в портфолио</button>
                 </form>
             </div>
         @endif
@@ -228,7 +228,7 @@
                                 <div class="mb-2">
                                     <input class="form-control form-control-sm" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
                                 </div>
-                                <button class="btn btn-sm btn-outline-primary">Сохранить</button>
+                                <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
                             </form>
                         </details>
                         <form method="post" action="{{ route('executor.services.delete', $service) }}" onsubmit="return confirm('{{ $service->is_active ? 'Скрыть' : 'Восстановить' }} это предложение?')">
@@ -281,7 +281,7 @@
                         <textarea class="form-control" name="description" rows="3" required></textarea>
                     </div>
                     <div class="col-12">
-                        <button class="btn btn-primary">Добавить услугу</button>
+                        <button class="btn btn-primary"><x-icon name="plus" />Добавить услугу</button>
                     </div>
                 </div>
             </form>

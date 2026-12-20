@@ -20,7 +20,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary w-100">Показать</button>
+            <button class="btn btn-primary w-100"><x-icon name="search" />Показать</button>
         </div>
     </div>
 </form>

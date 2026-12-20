@@ -21,7 +21,7 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary">Показать</button>
+            <button class="btn btn-primary"><x-icon name="search" />Показать</button>
         </div>
     </div>
 </form>
@@ -87,11 +87,11 @@
                         <input class="form-control" name="reason" placeholder="Причина отклонения / блокировки">
                     </div>
                     <div class="col-md-2">
-                        <button class="btn btn-primary w-100">Сохранить</button>
+                        <button class="btn btn-primary w-100"><x-icon name="check" />Сохранить</button>
                     </div>
                 </form>
 
-                <a class="small text-link d-inline-block mt-2" href="{{ route('admin.users.show', $profile->user) }}">Подробная информация о пользователе →</a>
+                <a class="small text-link d-inline-block mt-2" href="{{ route('admin.users.show', $profile->user) }}">Подробная информация о пользователе <x-icon name="arrow-right" class="icon-after" /></a>
             </div>
         </div>
     @empty

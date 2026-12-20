@@ -55,13 +55,13 @@
                     @if(in_array($step->stage->name, ['Запланирован', 'На доработке'], true))
                         <form method="post" action="{{ route('steps.start', $step) }}" class="d-inline">
                             @csrf
-                            <button class="btn btn-sm btn-outline-primary">Начать этап</button>
+                            <button class="btn btn-sm btn-outline-primary"><x-icon name="arrow-right" />Начать этап</button>
                         </form>
                     @endif
                     @if(in_array($step->stage->name, ['Запланирован', 'В работе', 'На доработке'], true))
                         <form method="post" action="{{ route('steps.submit', $step) }}" class="d-inline" onsubmit="return confirm('Отправить этап заказчику на проверку?')">
                             @csrf
-                            <button class="btn btn-sm btn-success">Отправить на проверку</button>
+                            <button class="btn btn-sm btn-success"><x-icon name="check" />Отправить на проверку</button>
                         </form>
                         <details class="mt-2">
                             <summary class="small text-link">Изменить этап / добавить фото</summary>
@@ -84,7 +84,7 @@
                                         <textarea class="form-control" name="description" rows="2">{{ $step->description }}</textarea>
                                     </div>
                                     <div class="col-12">
-                                        <button class="btn btn-sm btn-outline-primary">Сохранить этап</button>
+                                        <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить этап</button>
                                     </div>
                                 </div>
                             </form>
@@ -119,7 +119,7 @@
                             <textarea class="form-control" name="description" rows="2"></textarea>
                         </div>
                         <div class="col-12">
-                            <button class="btn btn-outline-primary">Добавить этап</button>
+                            <button class="btn btn-outline-primary"><x-icon name="plus" />Добавить этап</button>
                         </div>
                     </div>
                 </form>
@@ -127,7 +127,7 @@
             <div class="mt-3">
                 <form method="post" action="{{ route('applications.submit', $application) }}" onsubmit="return confirm('Отправить весь заказ на итоговую проверку?')">
                     @csrf
-                    <button class="btn btn-primary">Отправить заказ на проверку</button>
+                    <button class="btn btn-primary"><x-icon name="check" />Отправить заказ на проверку</button>
                 </form>
             </div>
         @endif

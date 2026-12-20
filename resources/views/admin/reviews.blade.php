@@ -23,7 +23,7 @@
             <input class="form-control" type="date" name="date" value="{{ request('date') }}">
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary">Найти</button>
+            <button class="btn btn-primary"><x-icon name="search" />Найти</button>
         </div>
     </div>
 </form>
@@ -35,7 +35,7 @@
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <div>
                         <strong>{{ $review->executor->surname }} {{ $review->executor->name }}</strong>
-                        <div class="rating-line">{{ str_repeat('★', $review->rating) }}{{ str_repeat('☆', 5 - $review->rating) }}</div>
+                        <div class="rating-line">@for($star = 1; $star <= 5; $star++)<x-icon name="{{ $star <= $review->rating ? 'star-filled' : 'star-empty' }}" />@endfor</div>
                     </div>
                     <span class="badge {{ $review->is_hidden ? 'text-bg-secondary' : 'text-bg-success' }}">{{ $review->is_hidden ? 'Скрыт' : 'Опубликован' }}</span>
                 </div>
@@ -47,9 +47,9 @@
                     @csrf
                     @if(!$review->is_hidden)
                         <input class="form-control form-control-sm review-reason" name="hidden_reason" placeholder="Причина скрытия" required>
-                        <button class="btn btn-sm btn-outline-danger">Скрыть отзыв</button>
+                        <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Скрыть отзыв</button>
                     @else
-                        <button class="btn btn-sm btn-outline-success">Восстановить отзыв</button>
+                        <button class="btn btn-sm btn-outline-success"><x-icon name="check" />Восстановить отзыв</button>
                     @endif
                 </form>
                 @if($review->hidden_reason)

@@ -50,7 +50,7 @@
             <input class="form-control" type="number" name="budget_max" min="0" value="{{ request('budget_max') }}">
         </div>
         <div class="col-12">
-            <button class="btn btn-outline-primary">Применить фильтры</button>
+            <button class="btn btn-outline-primary"><x-icon name="search" />Применить фильтры</button>
         </div>
     </div>
 </form>
@@ -86,13 +86,13 @@
                                         <div class="col-md-4"><input class="form-control" name="estimated_duration" value="{{ $myProposal->estimated_duration }}" required></div>
                                         <div class="col-12"><textarea class="form-control" name="work_description" rows="2" required>{{ $myProposal->work_description }}</textarea></div>
                                         <div class="col-12"><textarea class="form-control" name="comment" rows="2">{{ $myProposal->comment }}</textarea></div>
-                                        <div class="col-12"><button class="btn btn-sm btn-outline-primary">Сохранить</button></div>
+                                        <div class="col-12"><button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button></div>
                                     </div>
                                 </form>
                             </details>
                             <form method="post" action="{{ route('proposals.withdraw', $myProposal) }}" class="mt-2" onsubmit="return confirm('Отозвать предложение?')">
                                 @csrf
-                                <button class="btn btn-sm btn-outline-danger">Отозвать предложение</button>
+                                <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Отозвать предложение</button>
                             </form>
                         @elseif($canPropose && in_array($myProposal->status, ['Отклонено', 'Отозвано'], true) && $application->status->name === 'Открыта')
                             <details class="mt-2">
@@ -104,7 +104,7 @@
                                         <div class="col-md-4"><label class="form-label">Срок выполнения</label><input class="form-control" name="estimated_duration" required></div>
                                         <div class="col-12"><label class="form-label">Описание работ</label><textarea class="form-control" name="work_description" rows="2" required></textarea></div>
                                         <div class="col-12"><label class="form-label">Комментарий заказчику</label><textarea class="form-control" name="comment" rows="2"></textarea></div>
-                                        <div class="col-12"><button class="btn btn-sm btn-primary">Отправить снова</button></div>
+                                        <div class="col-12"><button class="btn btn-sm btn-primary"><x-icon name="message" />Отправить снова</button></div>
                                     </div>
                                 </form>
                             </details>
@@ -114,7 +114,7 @@
                     <div class="accordion mt-3" id="proposalAccordion{{ $application->id }}">
                         <div class="accordion-item">
                             <h3 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#proposalForm{{ $application->id }}">Отправить предложение</button>
+                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#proposalForm{{ $application->id }}"><x-icon name="message" />Отправить предложение</button>
                             </h3>
                             <div id="proposalForm{{ $application->id }}" class="accordion-collapse collapse">
                                 <div class="accordion-body">
@@ -125,7 +125,7 @@
                                             <div class="col-md-4"><label class="form-label">Срок выполнения</label><input class="form-control" name="estimated_duration" placeholder="Например, 10 дней" required></div>
                                             <div class="col-12"><label class="form-label">Описание работ</label><textarea class="form-control" name="work_description" rows="3" required></textarea></div>
                                             <div class="col-12"><label class="form-label">Комментарий заказчику</label><textarea class="form-control" name="comment" rows="2"></textarea></div>
-                                            <div class="col-12"><button class="btn btn-primary">Отправить предложение</button></div>
+                                            <div class="col-12"><button class="btn btn-primary"><x-icon name="message" />Отправить предложение</button></div>
                                         </div>
                                     </form>
                                 </div>

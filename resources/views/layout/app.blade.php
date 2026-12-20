@@ -5,7 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'МастерДом — строительные и ремонтные услуги')</title>
+    <script src="{{ asset('js/theme.js') }}"></script>
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/custom.css') }}">
     @stack('styles')
 </head>

@@ -2,7 +2,7 @@
 @section('title', $application->title . ' — МастерДом')
 @section('content')
 <div class="page-heading">
-    <a href="{{ route('applications.index') }}" class="text-link">← Мои заявки</a>
+    <a href="{{ route('applications.index') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-3">
         <div>
             <span class="eyebrow">{{ $application->category->name }} / {{ $application->subcategory->name }}</span>
@@ -110,7 +110,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     <form method="post" action="{{ route('applications.confirm', $application) }}" onsubmit="return confirm('Подтвердить завершение заказа?')">
                         @csrf
-                        <button class="btn btn-success">Подтвердить завершение</button>
+                        <button class="btn btn-success"><x-icon name="check" />Подтвердить завершение</button>
                     </form>
                     <form method="post" action="{{ route('applications.revision', $application) }}" class="revision-form">
                         @csrf
@@ -141,11 +141,11 @@
                         <div class="d-flex gap-2">
                             <form method="post" action="{{ route('proposals.accept', $proposal) }}" onsubmit="return confirm('Выбрать этого исполнителя? Все остальные предложения будут отклонены.')">
                                 @csrf
-                                <button class="btn btn-sm btn-primary">Выбрать исполнителя</button>
+                                <button class="btn btn-sm btn-primary"><x-icon name="check" />Выбрать исполнителя</button>
                             </form>
                             <form method="post" action="{{ route('proposals.reject', $proposal) }}" onsubmit="return confirm('Отклонить предложение?')">
                                 @csrf
-                                <button class="btn btn-sm btn-outline-danger">Отклонить</button>
+                                <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Отклонить</button>
                             </form>
                         </div>
                     @endif
@@ -190,13 +190,13 @@
                         <label class="form-label">Комментарий</label>
                         <textarea class="form-control" name="comment" rows="3" required></textarea>
                     </div>
-                    <button class="btn btn-primary">Опубликовать отзыв</button>
+                    <button class="btn btn-primary"><x-icon name="check" />Опубликовать отзыв</button>
                 </form>
             </div>
         @elseif($application->review)
             <div class="simple-card mt-4">
                 <h2 class="h5">Ваш отзыв</h2>
-                <div class="rating-line">{{ str_repeat('★', $application->review->rating) }}</div>
+                <div class="rating-line">@for($star = 1; $star <= $application->review->rating; $star++)<x-icon name="star-filled" />@endfor</div>
                 <p>{{ $application->review->comment }}</p>
             </div>
         @endif

@@ -28,14 +28,14 @@
                         <input class="form-control" name="keywords" placeholder="Ключевые слова: например, укладка плитки" value="{{ request('keywords') }}">
                     </div>
                     <div class="col-md-3">
-                        <button class="btn btn-primary w-100" type="submit">Найти услуги</button>
+                        <button class="btn btn-primary w-100" type="submit"><x-icon name="search" />Найти услуги</button>
                     </div>
                 </div>
             </form>
         </div>
         <div class="col-lg-5">
             <div class="hero-card">
-                <div class="hero-card-icon">⌂</div>
+                <div class="hero-card-icon"><x-icon name="brand-mark" class="icon-slot--large" /></div>
                 <h2 class="h4">Ваш дом в надёжных руках</h2>
                 <p class="mb-0 text-secondary">Понятные условия, реальные отзывы и прозрачный контроль выполнения заказа.</p>
                 <div class="hero-card-stats mt-4">
@@ -53,7 +53,7 @@
             <span class="eyebrow">Выберите направление</span>
             <h2 class="section-title">Популярные категории</h2>
         </div>
-        <a class="text-link" href="{{ route('services.index') }}">Все услуги →</a>
+        <a class="text-link" href="{{ route('services.index') }}">Все услуги <x-icon name="arrow-right" class="icon-after" /></a>
     </div>
     <div class="row g-3">
         @forelse($categories as $category)
@@ -62,7 +62,7 @@
                     @if($category->image_url)
                         <img class="category-card-image" src="{{ asset($category->image_url) }}" alt="{{ $category->name }}">
                     @else
-                        <div class="category-card-icon">{{ ['⌂', '⚡', '♨', '▧'][$loop->index % 4] }}</div>
+                        <div class="category-card-icon"><x-icon name="category" class="icon-slot--large" /></div>
                     @endif
                     <h3 class="h5">{{ $category->name }}</h3>
                     <p class="text-secondary small mb-2">{{ $category->description }}</p>
@@ -81,7 +81,7 @@
             <span class="eyebrow">Профессионалы платформы</span>
             <h2 class="section-title">Популярные исполнители</h2>
         </div>
-        <a class="text-link" href="{{ route('executors.index') }}">Все исполнители →</a>
+        <a class="text-link" href="{{ route('executors.index') }}">Все исполнители <x-icon name="arrow-right" class="icon-after" /></a>
     </div>
     <div class="row g-3">
         @forelse($executors as $executor)
@@ -94,7 +94,7 @@
                     @endif
                     <h3 class="h5 mt-3">{{ $executor->organization_name ?: trim($executor->surname . ' ' . $executor->name) }}</h3>
                     <p class="text-muted small mb-2">{{ $executor->city }}</p>
-                    <div class="rating-line">★ {{ number_format($executor->average_rating ?? 0, 1) }} <span class="text-muted">· {{ $executor->completed_orders_count }} заказов</span></div>
+                    <div class="rating-line"><x-icon name="star-filled" /> {{ number_format($executor->average_rating ?? 0, 1) }} <span class="text-muted">· {{ $executor->completed_orders_count }} заказов</span></div>
                     <a class="btn btn-outline-primary w-100 mt-3" href="{{ route('executors.show', $executor) }}">Профиль</a>
                 </div>
             </div>
@@ -110,7 +110,7 @@
             <span class="eyebrow">Новые возможности</span>
             <h2 class="section-title">Последние заявки</h2>
         </div>
-        <a class="text-link" href="{{ route('executors.index') }}">Найти исполнителя →</a>
+        <a class="text-link" href="{{ route('executors.index') }}">Найти исполнителя <x-icon name="arrow-right" class="icon-after" /></a>
     </div>
     <div class="row g-3">
         @forelse($applications as $application)
@@ -168,7 +168,7 @@
             <p class="text-secondary">Создайте заявку, выберите мастера, согласуйте стоимость и следите за ходом работ. После завершения оставьте отзыв.</p>
         </div>
         <div class="col-lg-4 text-lg-end">
-            <a href="{{ route('how') }}" class="btn btn-primary">Как это работает</a>
+            <a href="{{ route('how') }}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" class="icon-after" /></a>
         </div>
     </div>
 </section>
