@@ -63,11 +63,11 @@ html[data-theme="dark"] {
 
     /* Тёмная тема — Frame 9. Фон оставлен #282828, карточки — мягкий графит. */
     --md-bg: #282828;
-    --md-surface: #141414;
+    --md-surface: #1E1E1E;
     --md-surface-soft: #1D1D1D;
     --md-surface-muted: #483F3F;
-    --md-card-surface: #141414;
-    --md-navbar-bg: #111111;
+    --md-card-surface: #1E1E1E;
+    --md-navbar-bg: #1E1E1E;
     --md-nav-text: #FFFFFF;
     --md-text: #F4F4F4;
     --md-heading: #FFFFFF;

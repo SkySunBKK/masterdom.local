@@ -71,7 +71,7 @@
             @endforelse
         </div>
         <div class="section-action">
-            <a href="{{ route('services.index') }}" class="btn btn-primary">Посмотреть услуги <x-icon name="arrow-circle-right" /></a>
+            <a href="{{ route('services.index') }}" class="btn btn-primary">Посмотреть услуги <x-icon name="arrow-right" /></a>
         </div>
     </section>
 
@@ -98,7 +98,7 @@
             @endforelse
         </div>
         <div class="section-action">
-            <a href="{{ route('executors.index') }}" class="btn btn-primary">Все исполнители <x-icon name="arrow-circle-right" /></a>
+            <a href="{{ route('executors.index') }}" class="btn btn-primary">Все исполнители <x-icon name="arrow-right" /></a>
         </div>
     </section>
 
@@ -143,7 +143,7 @@
             <p>Создайте заявку, выберите мастера, согласуйте стоимость и следите за ходом работ. После завершения оставьте отзыв.</p>
         </div>
         <div class="section-action">
-            <a href="{{ route('how') }}" class="btn btn-primary">Как это работает <x-icon name="arrow-circle-right" /></a>
+            <a href="{{ route('how') }}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" /></a>
         </div>
     </section>
 </div>
