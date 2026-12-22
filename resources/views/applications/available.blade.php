@@ -75,7 +75,7 @@
 
                 @if($myProposal)
                     <div class="alert alert-light mt-3 mb-0">
-                        <strong>Ваше предложение:</strong> {{ $myProposal->status }} · {{ number_format($myProposal->total_cost, 2, ',', ' ') }} ₽
+                        <strong>Ваше предложение:</strong> <x-status-badge :status="$myProposal->status" /> · {{ number_format($myProposal->total_cost, 2, ",", " ") }} ₽
                         @if($myProposal->status === 'Ожидает рассмотрения')
                             <details class="mt-2">
                                 <summary class="text-link small">Редактировать предложение</summary>
@@ -90,8 +90,9 @@
                                     </div>
                                 </form>
                             </details>
-                            <form method="post" action="{{ route('proposals.withdraw', $myProposal) }}" class="mt-2" onsubmit="return confirm('Отозвать предложение?')">
+                            <form method="post" action="{{ route('proposals.withdraw', $myProposal) }}" class="mt-2">
                                 @csrf
+                                <x-confirm-action id="confirm-proposal-{{ $myProposal->id }}" label="Подтверждаю отзыв предложения" />
                                 <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Отозвать предложение</button>
                             </form>
                         @elseif($canPropose && in_array($myProposal->status, ['Отклонено', 'Отозвано'], true) && $application->status->name === 'Открыта')
@@ -111,27 +112,21 @@
                         @endif
                     </div>
                 @elseif($canPropose)
-                    <div class="accordion mt-3" id="proposalAccordion{{ $application->id }}">
-                        <div class="accordion-item">
-                            <h3 class="accordion-header">
-                                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#proposalForm{{ $application->id }}"><x-icon name="message" />Отправить предложение</button>
-                            </h3>
-                            <div id="proposalForm{{ $application->id }}" class="accordion-collapse collapse">
-                                <div class="accordion-body">
-                                    <form method="post" action="{{ route('proposals.store', $application) }}">
-                                        @csrf
-                                        <div class="row g-2">
-                                            <div class="col-md-4"><label class="form-label">Стоимость, ₽</label><input class="form-control" type="number" min="0.01" step="0.01" name="total_cost" required></div>
-                                            <div class="col-md-4"><label class="form-label">Срок выполнения</label><input class="form-control" name="estimated_duration" placeholder="Например, 10 дней" required></div>
-                                            <div class="col-12"><label class="form-label">Описание работ</label><textarea class="form-control" name="work_description" rows="3" required></textarea></div>
-                                            <div class="col-12"><label class="form-label">Комментарий заказчику</label><textarea class="form-control" name="comment" rows="2"></textarea></div>
-                                            <div class="col-12"><button class="btn btn-primary"><x-icon name="message" />Отправить предложение</button></div>
-                                        </div>
-                                    </form>
+                    <details class="proposal-details mt-3">
+                        <summary class="btn btn-outline-primary"><x-icon name="message" />Отправить предложение</summary>
+                        <div class="proposal-details-content">
+                            <form method="post" action="{{ route('proposals.store', $application) }}">
+                                @csrf
+                                <div class="row g-2">
+                                    <div class="col-md-4"><label class="form-label">Стоимость, ₽</label><input class="form-control" type="number" min="0.01" step="0.01" name="total_cost" required></div>
+                                    <div class="col-md-4"><label class="form-label">Срок выполнения</label><input class="form-control" name="estimated_duration" placeholder="Например, 10 дней" required></div>
+                                    <div class="col-12"><label class="form-label">Описание работ</label><textarea class="form-control" name="work_description" rows="3" required></textarea></div>
+                                    <div class="col-12"><label class="form-label">Комментарий заказчику</label><textarea class="form-control" name="comment" rows="2"></textarea></div>
+                                    <div class="col-12"><button class="btn btn-primary"><x-icon name="message" />Отправить предложение</button></div>
                                 </div>
-                            </div>
+                            </form>
                         </div>
-                    </div>
+                    </details>
                 @endif
             </div>
         </div>

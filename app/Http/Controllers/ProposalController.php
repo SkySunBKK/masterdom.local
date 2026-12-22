@@ -96,8 +96,9 @@ class ProposalController extends Controller
         return back()->with('success', 'Предложение обновлено.');
     }
 
-    public function withdraw(Proposal $proposal)
+    public function withdraw(Request $request, Proposal $proposal)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отзыв предложения.']);
         abort_unless($proposal->executor_id === Auth::id(), 403);
         abort_unless($proposal->status === 'Ожидает рассмотрения', 403);
         abort_unless(in_array($proposal->application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
@@ -114,8 +115,9 @@ class ProposalController extends Controller
         return back()->with('success', 'Предложение отозвано.');
     }
 
-    public function accept(Proposal $proposal)
+    public function accept(Request $request, Proposal $proposal)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выбор исполнителя.']);
         $application = $proposal->application;
         abort_unless($application->customer_id === Auth::id(), 403);
 
@@ -160,8 +162,9 @@ class ProposalController extends Controller
         return redirect()->route('applications.show', $application)->with('success', 'Исполнитель выбран. Остальные предложения отклонены.');
     }
 
-    public function reject(Proposal $proposal)
+    public function reject(Request $request, Proposal $proposal)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отклонение предложения.']);
         $application = $proposal->application;
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_unless($proposal->status === 'Ожидает рассмотрения', 403);

@@ -37,18 +37,20 @@
                         <strong>{{ $review->executor->surname }} {{ $review->executor->name }}</strong>
                         <div class="rating-line">@for($star = 1; $star <= 5; $star++)<x-icon name="{{ $star <= $review->rating ? 'star-filled' : 'star-empty' }}" />@endfor</div>
                     </div>
-                    <span class="badge {{ $review->is_hidden ? 'text-bg-secondary' : 'text-bg-success' }}">{{ $review->is_hidden ? 'Скрыт' : 'Опубликован' }}</span>
+                    <x-status-badge :status="$review->is_hidden ? 'Скрыт' : 'Опубликован'" />
                 </div>
                 <p class="mt-2">{{ $review->comment }}</p>
                 <p class="small text-muted mb-2">
                     Заказчик: {{ $review->customer->surname }} · {{ optional($review->published_at)->format('d.m.Y') }} · Заявка #{{ $review->application_id }}
                 </p>
-                <form method="post" action="{{ route('admin.reviews.toggle', $review) }}" class="d-flex flex-wrap gap-2" onsubmit="return confirm('{{ $review->is_hidden ? 'Восстановить отзыв?' : 'Скрыть отзыв?' }}')">
+                <form method="post" action="{{ route('admin.reviews.toggle', $review) }}" class="d-flex flex-wrap gap-2">
                     @csrf
                     @if(!$review->is_hidden)
                         <input class="form-control form-control-sm review-reason" name="hidden_reason" placeholder="Причина скрытия" required>
+                        <x-confirm-action id="confirm-review-{{ $review->id }}" label="Подтверждаю скрытие отзыва" />
                         <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Скрыть отзыв</button>
                     @else
+                        <x-confirm-action id="confirm-review-{{ $review->id }}" label="Подтверждаю восстановление отзыва" />
                         <button class="btn btn-sm btn-outline-success"><x-icon name="check" />Восстановить отзыв</button>
                     @endif
                 </form>

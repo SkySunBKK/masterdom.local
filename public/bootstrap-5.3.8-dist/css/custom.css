@@ -114,6 +114,8 @@ main.home-main { width: 100%; max-width: none; margin: 0; padding: 0; }
 .brand-mark { display: block; width: 60px; height: 52px; object-fit: contain; }
 .brand-mark-dark { display: none; }
 .navbar-custom .navbar-collapse { min-width: 0; }
+.navbar-collapse-static { display: flex; flex: 1 1 auto; align-items: center; }
+.theme-toggle-form { display: inline-flex; margin: 0; }
 .navbar-custom .navbar-nav {
     display: flex;
     align-items: center;
@@ -722,7 +724,20 @@ html[data-theme="dark"] .brand-mark-dark { display: block; }
 .auth-page .auth-register a { color: var(--md-primary); font-weight: 700; }
 .registration-page { width: min(100%, 760px); }
 .registration-page .form-check-inline { margin-right: 22px; }
-.executor-field { min-width: 0; }
+/* Дополнительные поля регистрации исполнителя: переключение без JavaScript и :has(). */
+.registration-role-section { min-width: 0; }
+.registration-role-radio { margin: 0 5px 0 0; vertical-align: middle; accent-color: var(--md-primary); }
+.registration-role-label { margin: 0 22px 0 0; color: var(--md-text); font-size: 13px; vertical-align: middle; cursor: pointer; }
+.executor-fields { display: none !important; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 16px; margin-top: 16px; }
+#role_executor:checked ~ .executor-fields { display: grid !important; }
+.executor-field { display: block; min-width: 0; }
+.executor-field-full { grid-column: 1 / -1; }
+.executor-field .form-control,
+.executor-field .form-select { width: 100%; }
+@media (max-width: 575.98px) {
+    .executor-fields { grid-template-columns: minmax(0, 1fr); }
+    .executor-field-full { grid-column: auto; }
+}
 
 /* ===== 17. ФОРМЫ ===== */
 .form-label { margin-bottom: 6px; color: var(--md-heading); font-size: 12px; font-weight: 600; }
@@ -951,8 +966,7 @@ html[data-theme="dark"] .hero-panel .brand-highlight { color: var(--md-secondary
     .navbar-custom { width: 92%; }
     .navbar-inner { flex-wrap: wrap; gap: 0; padding: 0 19px; min-height: 78px; }
     .navbar-custom .navbar-brand { min-height: 78px; }
-    .navbar-toggler { margin-left: auto; }
-    .navbar-custom .navbar-collapse { flex-basis: 100%; padding: 0 0 16px; }
+    .navbar-collapse-static { flex-basis: 100%; flex-direction: column; align-items: stretch; padding: 0 0 16px; }
     .navbar-custom .navbar-nav { align-items: stretch; gap: 0; margin: 0; padding: 4px 0 12px; }
     .navbar-custom .nav-link { padding: 11px 4px; border-bottom: 1px solid var(--md-line); font-size: 13px; } /* ← возврат к 13px */
     .navbar-custom .nav-link::after { display: none; }
@@ -983,7 +997,7 @@ html[data-theme="dark"] .hero-panel .brand-highlight { color: var(--md-secondary
     .navbar-inner { padding: 0 16px; }
     .brand-mark { width: 54px; height: 47px; }
     .navbar-custom .navbar-brand { min-height: 62px; }
-    .navbar-custom .navbar-collapse { flex-basis: 100%; padding: 0 0 14px; }
+    .navbar-collapse-static { flex-basis: 100%; }
     .navbar-custom .navbar-nav { align-items: stretch; }
     .navbar-custom .nav-link { padding: 12px 5px; border-bottom: 1px solid var(--md-line); }
     .navbar-custom .nav-actions { flex-wrap: wrap; padding-top: 12px; }
@@ -1116,3 +1130,357 @@ html[data-theme="dark"] .hero-panel .brand-highlight { color: var(--md-secondary
 .icon-slot.keep-icon-color img,
 .btn .icon-slot.keep-icon-color img,
 .theme-toggle .icon-slot.keep-icon-color img { filter: none !important; }
+
+
+/* ===== Без JavaScript: статичная навигация и нативные раскрывающиеся блоки ===== */
+.navbar-collapse-static { min-width: 0; }
+@media (max-width: 991.98px) {
+    .navbar-collapse-static { display: flex; flex-basis: 100%; flex-direction: column; align-items: stretch; }
+    .navbar-collapse-static .navbar-nav { width: 100%; }
+    .navbar-collapse-static .nav-actions { width: 100%; }
+    .navbar-collapse-static .nav-actions .theme-toggle-form { margin-right: auto; }
+}
+@media (min-width: 992px) {
+    .navbar-collapse-static { display: flex !important; flex-direction: row; }
+}
+.hero-search-details > summary,
+.proposal-details > summary { list-style: none; cursor: pointer; }
+.hero-search-details > summary::-webkit-details-marker,
+.proposal-details > summary::-webkit-details-marker { display: none; }
+.proposal-details-content { padding-top: 16px; }
+.home-search-collapse { scroll-margin-top: 24px; }
+
+/* Унифицированные статусы: одинаковая высота, внутренние отступы и выравнивание. */
+.status-badge {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 28px;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-family: var(--md-font-family);
+    font-size: 11px;
+    font-weight: 650;
+    line-height: 1.25;
+    text-align: center;
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.status-badge--large { min-height: 34px; padding: 7px 14px; font-size: 12px; }
+.status-open { border-color: rgba(107, 166, 255, .24); background: rgba(107, 166, 255, .13); color: var(--md-primary); }
+.status-selecting { border-color: rgba(148, 120, 210, .25); background: rgba(148, 120, 210, .13); color: #8062BC; }
+.status-progress { border-color: rgba(107, 166, 255, .24); background: rgba(107, 166, 255, .13); color: var(--md-primary); }
+.status-review { border-color: rgba(196, 146, 69, .25); background: rgba(196, 146, 69, .14); color: #A16F26; }
+.status-pending { border-color: rgba(196, 146, 69, .25); background: rgba(196, 146, 69, .14); color: #A16F26; }
+.status-revision { border-color: rgba(196, 116, 87, .25); background: rgba(196, 116, 87, .13); color: #B3654E; }
+.status-completed { border-color: rgba(49, 91, 76, .25); background: rgba(49, 91, 76, .12); color: var(--md-secondary); }
+.status-cancelled,
+.status-blocked { border-color: rgba(166, 78, 74, .24); background: rgba(166, 78, 74, .12); color: var(--md-danger); }
+.status-muted,
+.status-neutral { border-color: var(--md-line); background: var(--md-surface-muted); color: var(--md-muted); }
+html[data-theme="dark"] .status-selecting { color: #B9A6E5; }
+html[data-theme="dark"] .status-review,
+html[data-theme="dark"] .status-pending { color: #E8BF73; }
+html[data-theme="dark"] .status-revision { color: #E9A18B; }
+html[data-theme="dark"] .status-completed { color: #7DE1BD; }
+
+/* No JS fallback for the home search: the form remains available below the hero. */
+.home-search-collapse .hero-search { position: relative; inset: auto; }
+
+
+/* Статусы в таблицах и административных формах */
+.contact-status-control { display: flex; min-width: 150px; flex-direction: column; align-items: flex-start; gap: 7px; }
+.contact-status-control form { width: 100%; }
+.contact-status-control .form-select { min-width: 0; flex: 1 1 130px; }
+.table td .status-badge { white-space: normal; }
+.chart-row .status-badge { flex: 0 1 auto; }
+@media (max-width: 575.98px) {
+    .contact-status-control { min-width: 190px; }
+}
+
+
+/* Серверно проверяемое подтверждение критических действий — без JavaScript */
+.confirm-action { display: flex; width: 100%; align-items: flex-start; gap: 8px; margin: 7px 0; color: var(--md-muted); font-size: 11px; line-height: 1.4; }
+.confirm-action .form-check-input { width: 15px; height: 15px; flex: 0 0 15px; margin: 1px 0 0; cursor: pointer; }
+.confirm-action label { margin: 0; color: inherit; cursor: pointer; }
+.confirm-action .form-check-input:focus { box-shadow: 0 0 0 .15rem rgba(107, 166, 255, .18); }
+
+/* ==========================================
+   ГЛАВНЫЙ БАННЕР — НОВЫЙ ДИЗАЙН
+========================================== */
+
+.hero-section {
+    position: relative;
+    display: flex;
+    height: clamp(560px, 48vw, 860px);
+    min-height: 0;
+    align-items: center;
+
+
+    overflow: hidden;
+
+    border-radius: 0 0 14px 14px;
+
+    background-color: #e8dfd7;
+    background-image: url("/images/hero/hero-main.jpg");
+    background-position: center center;
+    background-repeat: no-repeat;
+    background-size: cover;
+}
+
+/* Светлая подложка для читаемости текста */
+.hero-section::before {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+
+    content: "";
+
+    background: linear-gradient(
+        90deg,
+        rgba(246, 240, 236, 0.96) 0%,
+        rgba(246, 240, 236, 0.88) 31%,
+        rgba(246, 240, 236, 0.43) 55%,
+        rgba(246, 240, 236, 0) 76%
+    );
+
+    pointer-events: none;
+}
+
+/* Контейнер текста */
+.hero-panel {
+    position: relative;
+    z-index: 1;
+
+    width: min(100%, 760px);
+    min-height: 0;
+
+    padding: 20px 0;
+
+    border: 0;
+    border-radius: 0;
+
+    background: transparent;
+    box-shadow: none;
+
+    color: var(--md-heading);
+}
+
+/* Небольшая подпись над заголовком */
+.hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+
+    min-height: 42px;
+    padding: 8px 18px;
+
+    border: 1px solid rgba(38, 71, 120, 0.2);
+    border-radius: 50px;
+
+    background: rgba(255, 255, 255, 0.48);
+
+    color: #53606c;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+/* Главный заголовок */
+.hero-title {
+    margin: 26px 0 0;
+
+    color: #172a46;
+
+    font-size: clamp(52px, 6.2vw, 94px);
+    font-weight: 800;
+
+    letter-spacing: -0.045em;
+    line-height: 0.99;
+}
+
+.hero-title span {
+    display: block;
+}
+
+.brand-highlight {
+    color: #315b4c;
+}
+
+/* Описание */
+.hero-description {
+    max-width: 640px;
+
+    margin: 27px 0 32px;
+
+    color: #4c5360;
+
+    font-size: clamp(16px, 1.35vw, 20px);
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+/* Кнопка */
+.hero-panel-actions {
+    display: flex;
+    justify-content: flex-start;
+}
+
+.hero-action {
+    display: inline-flex;
+
+    width: fit-content;
+    min-height: 64px;
+
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+
+    padding: 15px 30px;
+
+    border-radius: 50px;
+
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.hero-action .icon-slot {
+    width: 25px;
+    height: 25px;
+    flex-basis: 25px;
+}
+
+
+/* ==========================================
+   ТЁМНАЯ ТЕМА
+========================================== */
+
+html[data-theme="dark"] .hero-section {
+    background-color: #282828;
+}
+
+html[data-theme="dark"] .hero-section::before {
+    background: linear-gradient(
+        90deg,
+        rgba(25, 28, 32, 0.96) 0%,
+        rgba(25, 28, 32, 0.88) 31%,
+        rgba(25, 28, 32, 0.48) 56%,
+        rgba(25, 28, 32, 0.08) 80%
+    );
+}
+
+html[data-theme="dark"] .hero-panel {
+    background: transparent;
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .hero-eyebrow {
+    border-color: rgba(255, 255, 255, 0.25);
+    background: rgba(20, 20, 20, 0.4);
+    color: #f0f0f0;
+}
+
+html[data-theme="dark"] .hero-title {
+    color: #ffffff;
+}
+
+html[data-theme="dark"] .brand-highlight {
+    color: #7de1bd;
+}
+
+html[data-theme="dark"] .hero-description {
+    color: #eeeeee;
+}
+
+
+/* ==========================================
+   ПЛАНШЕТЫ
+========================================== */
+
+@media (max-width: 991.98px) {
+    .hero-section {
+        height: auto;
+        min-height: 720px;
+
+        padding: 145px 6% 80px;
+
+        background-position: 62% center;
+    }
+
+    .hero-panel {
+        width: min(100%, 680px);
+    }
+
+    .hero-title {
+        font-size: clamp(48px, 7vw, 72px);
+    }
+}
+
+
+/* ==========================================
+   ТЕЛЕФОНЫ
+========================================== */
+
+@media (max-width: 767.98px) {
+    .hero-section {
+        height: 740px;
+        min-height: 740px;
+
+        align-items: flex-start;
+
+        padding: 135px 6% 55px;
+
+        /* Показываем всю высоту фотографии */
+        background-size: auto 100%;
+        background-position: 62% center;
+    }
+
+    .hero-section::before {
+        background: linear-gradient(
+            90deg,
+            rgba(246, 240, 236, 0.97) 0%,
+            rgba(246, 240, 236, 0.86) 65%,
+            rgba(246, 240, 236, 0.35) 100%
+        );
+    }
+
+    .hero-panel {
+        width: 100%;
+        padding: 15px 0;
+    }
+
+    .hero-eyebrow {
+        min-height: 36px;
+        font-size: 12px;
+        padding: 7px 14px;
+    }
+
+    .hero-title {
+        margin-top: 21px;
+        font-size: clamp(42px, 10.5vw, 62px);
+    }
+
+    .hero-description {
+        margin: 22px 0 25px;
+        font-size: 15px;
+    }
+
+    .hero-action {
+        min-height: 54px;
+        width: fit-content;
+        max-width: 100%;
+        padding: 12px 22px;
+        font-size: 14px;
+    }
+
+    html[data-theme="dark"] .hero-section::before {
+        background: linear-gradient(
+            90deg,
+            rgba(25, 28, 32, 0.97) 0%,
+            rgba(25, 28, 32, 0.88) 65%,
+            rgba(25, 28, 32, 0.42) 100%
+        );
+    }
+}

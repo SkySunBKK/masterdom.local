@@ -37,7 +37,7 @@
                             {{ $profile->user->login }} · {{ $profile->user->email }} · {{ $profile->user->phone }} · {{ $profile->user->city }}
                         </p>
                     </div>
-                    <span class="badge text-bg-light">{{ $statusNames[$profile->moderation_status] ?? $profile->moderation_status }}</span>
+                    <x-status-badge :status="$profile->moderation_status" :label="$statusNames[$profile->moderation_status] ?? $profile->moderation_status" />
                 </div>
 
                 <p class="mt-3 mb-2">{{ $profile->description }}</p>
@@ -56,7 +56,7 @@
                         @foreach($profile->user->services as $service)
                             <li>
                                 {{ $service->serviceType->name }} — от {{ number_format($service->min_price, 0, ',', ' ') }} ₽ / {{ $service->unit }}
-                                <span class="badge text-bg-light">{{ $service->moderation_status === 'approved' ? 'Одобрена' : 'На проверке' }}</span>
+                                <x-status-badge :status="$service->moderation_status" :label="$service->moderation_status === 'approved' ? 'Одобрена' : 'На проверке'" />
                             </li>
                         @endforeach
                     </ul>
@@ -73,7 +73,7 @@
                     </div>
                 @endif
 
-                <form method="post" action="{{ route('admin.executors.moderate', $profile->user) }}" class="row g-2 mt-2" onsubmit="return confirm('Применить выбранное решение?')">
+                <form method="post" action="{{ route('admin.executors.moderate', $profile->user) }}" class="row g-2 mt-2">
                     @csrf
                     <div class="col-md-3">
                         <select class="form-select" name="decision">
@@ -85,6 +85,9 @@
                     </div>
                     <div class="col-md-7">
                         <input class="form-control" name="reason" placeholder="Причина отклонения / блокировки">
+                    </div>
+                    <div class="col-12">
+                        <x-confirm-action id="confirm-executor-{{ $profile->id }}" label="Подтверждаю выбранное решение по профилю исполнителя" />
                     </div>
                     <div class="col-md-2">
                         <button class="btn btn-primary w-100"><x-icon name="check" />Сохранить</button>

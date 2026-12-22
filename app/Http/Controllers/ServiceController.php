@@ -71,8 +71,9 @@ class ServiceController extends Controller
         return redirect()->route('profile')->with('success', 'Услуга обновлена.');
     }
 
-    public function destroy(Service $service)
+    public function destroy(Request $request, Service $service)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите изменение статуса услуги.']);
         abort_unless($service->executor_id === Auth::id(), 403);
         $service->is_active = !$service->is_active;
         $service->save();

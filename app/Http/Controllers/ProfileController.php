@@ -159,8 +159,9 @@ class ProfileController extends Controller
         return redirect()->route('profile')->with('success', 'Фотография добавлена в портфолио.');
     }
 
-    public function deletePortfolio(Portfolio $portfolio)
+    public function deletePortfolio(Request $request, Portfolio $portfolio)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите удаление фотографии.']);
         $profile = Profile::where('user_id', Auth::id())->first();
         abort_unless($profile && $portfolio->profile_id === $profile->id, 403);
 

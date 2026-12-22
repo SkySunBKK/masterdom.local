@@ -10,10 +10,37 @@
     <div class="col-12"><label class="form-label" for="email">Электронная почта</label><input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" value="{{ old('email') }}" required>@error('email')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
     <div class="col-md-6"><label class="form-label" for="password">Пароль</label><input type="password" class="form-control @error('password') is-invalid @enderror" id="password" name="password" required>@error('password')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
     <div class="col-md-6"><label class="form-label" for="password_repeat">Повторите пароль</label><input type="password" class="form-control @error('password_repeat') is-invalid @enderror" id="password_repeat" name="password_repeat" required>@error('password_repeat')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-    <div class="col-12"><label class="form-label d-block">Тип аккаунта</label><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="role_customer" value="customer" @checked(old('role', 'customer') === 'customer') required><label class="form-check-label" for="role_customer">Заказчик</label></div><div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="role" id="role_executor" value="executor" @checked(old('role') === 'executor')><label class="form-check-label" for="role_executor">Исполнитель</label></div>@error('role')<div class="text-danger small">{{ $message }}</div>@enderror</div>
-    <div class="col-12 executor-field"><label class="form-label" for="organization_name">Название организации (необязательно)</label><input class="form-control @error('organization_name') is-invalid @enderror" id="organization_name" name="organization_name" value="{{ old('organization_name') }}">@error('organization_name')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-    <div class="col-md-6 executor-field"><label class="form-label" for="city">Город</label><input class="form-control @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city') }}">@error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
-    <div class="col-md-6 executor-field"><label class="form-label" for="category_id">Основная категория услуг</label><select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id"><option value="">Выберите категорию</option>@foreach($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror</div>
+    <div class="col-12 registration-role-section">
+        <label class="form-label d-block">Тип аккаунта</label>
+        <input class="registration-role-radio" type="radio" name="role" id="role_customer" value="customer" @checked(old('role', 'customer') === 'customer') required>
+        <label class="registration-role-label" for="role_customer">Заказчик</label>
+        <input class="registration-role-radio" type="radio" name="role" id="role_executor" value="executor" @checked(old('role') === 'executor')>
+        <label class="registration-role-label" for="role_executor">Исполнитель</label>
+        @error('role')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
+
+        <div class="executor-fields">
+            <div class="executor-field executor-field-full">
+                <label class="form-label" for="organization_name">Название организации (необязательно)</label>
+                <input class="form-control @error('organization_name') is-invalid @enderror" id="organization_name" name="organization_name" value="{{ old('organization_name') }}">
+                @error('organization_name')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="executor-field">
+                <label class="form-label" for="city">Город</label>
+                <input class="form-control @error('city') is-invalid @enderror" id="city" name="city" value="{{ old('city') }}">
+                @error('city')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+            <div class="executor-field">
+                <label class="form-label" for="category_id">Основная категория услуг</label>
+                <select class="form-select @error('category_id') is-invalid @enderror" id="category_id" name="category_id">
+                    <option value="">Выберите категорию</option>
+                    @foreach($categories as $category)
+                        <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->name }}</option>
+                    @endforeach
+                </select>
+                @error('category_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+        </div>
+    </div>
     <div class="col-12"><div class="form-check"><input class="form-check-input @error('rules') is-invalid @enderror" type="checkbox" id="rules" name="rules" value="1" @checked(old('rules')) required><label class="form-check-label" for="rules">Согласен с правилами использования платформы</label>@error('rules')<div class="text-danger small">{{ $message }}</div>@enderror</div></div>
     <div class="col-12"><button class="btn btn-primary w-100"><x-icon name="register" />Создать аккаунт</button><p class="auth-register">Уже зарегистрированы? <a href="{{ route('auth') }}">Войти</a></p></div></div>
 </form></div>

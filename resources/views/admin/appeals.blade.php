@@ -24,7 +24,7 @@
                     <tr>
                         <td>{{ $petition->subject }}</td>
                         <td>{{ $petition->user->login }}<div class="small text-muted">{{ $petition->sender_email }}</div></td>
-                        <td>{{ $petition->status }}</td>
+                        <td><x-status-badge :status="$petition->status" /></td>
                         <td>{{ $petition->created_at->format('d.m.Y') }}</td>
                         <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.appeals.show', $petition) }}">Открыть</a></td>
                     </tr>
@@ -62,16 +62,19 @@
                         </td>
                         <td>{{ $message->created_at->format('d.m.Y H:i') }}</td>
                         <td>
-                            <form method="post" action="{{ route('admin.contacts.status', $message) }}" class="d-flex gap-1">
-                                @csrf
-                                <select class="form-select form-select-sm" name="status">
-                                    <option @selected($message->status === 'Новое')>Новое</option>
-                                    <option @selected($message->status === 'В обработке')>В обработке</option>
-                                    <option @selected($message->status === 'Решено')>Решено</option>
-                                    <option @selected($message->status === 'Закрыто')>Закрыто</option>
-                                </select>
-                                <button class="btn btn-sm btn-outline-primary">OK</button>
-                            </form>
+                            <div class="contact-status-control">
+                                <x-status-badge :status="$message->status" />
+                                <form method="post" action="{{ route('admin.contacts.status', $message) }}" class="d-flex flex-wrap gap-1">
+                                    @csrf
+                                    <select class="form-select form-select-sm" name="status">
+                                        <option @selected($message->status === 'Новое')>Новое</option>
+                                        <option @selected($message->status === 'В обработке')>В обработке</option>
+                                        <option @selected($message->status === 'Решено')>Решено</option>
+                                        <option @selected($message->status === 'Закрыто')>Закрыто</option>
+                                    </select>
+                                    <button class="btn btn-sm btn-outline-primary">Сохранить</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty

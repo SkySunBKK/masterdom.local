@@ -93,8 +93,9 @@ class StepController extends Controller
         return back()->with('success', 'Этап переведён в работу.');
     }
 
-    public function submit(Step $step)
+    public function submit(Request $request, Step $step)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отправку этапа на проверку.']);
         $this->checkExecutor($step->application);
         abort_unless(in_array($step->stage?->name, ['Запланирован', 'В работе', 'На доработке'], true), 403);
         $step->stage()->associate(Stage::firstOrCreate(['name' => 'На проверке']));
@@ -104,8 +105,9 @@ class StepController extends Controller
         return back()->with('success', 'Этап отправлен заказчику на проверку.');
     }
 
-    public function confirm(Step $step)
+    public function confirm(Request $request, Step $step)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выполнение этапа.']);
         $application = $step->application;
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_unless($step->stage?->name === 'На проверке', 403);
@@ -141,8 +143,9 @@ class StepController extends Controller
         return back()->with('success', 'Этап возвращён исполнителю на доработку.');
     }
 
-    public function submitOrder(Application $application)
+    public function submitOrder(Request $request, Application $application)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отправку заказа на проверку.']);
         $this->checkExecutor($application);
         $proposal = $this->acceptedProposal($application);
         abort_unless($proposal, 403);
@@ -160,8 +163,9 @@ class StepController extends Controller
         return back()->with('success', 'Заказ отправлен на итоговую проверку.');
     }
 
-    public function confirmOrder(Application $application)
+    public function confirmOrder(Request $request, Application $application)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите завершение заказа.']);
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_unless($application->status?->name === 'На проверке', 403);
         abort_if($application->steps()->count() === 0 || $application->steps()->whereHas('stage', fn ($query) => $query->where('name', '!=', 'Выполнен'))->exists(), 422);

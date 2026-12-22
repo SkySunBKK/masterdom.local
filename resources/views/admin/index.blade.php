@@ -54,9 +54,9 @@
             <div class="category-chart">
                 @forelse($statusStats as $status)
                     <div class="chart-row">
-                        <div class="d-flex justify-content-between small">
-                            <strong>{{ $status->name }}</strong>
-                            <span>{{ $status->applications_count }}</span>
+                        <div class="d-flex justify-content-between align-items-center gap-2 small">
+                            <x-status-badge :status="$status->name" />
+                            <strong>{{ $status->applications_count }}</strong>
                         </div>
                         <progress max="{{ $maxStatusCount }}" value="{{ $status->applications_count }}"></progress>
                     </div>

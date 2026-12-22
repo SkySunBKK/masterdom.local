@@ -3,22 +3,36 @@
 @section('body_class', 'home-page')
 @section('main_class', 'home-main')
 @section('content')
-<section class="hero-section" aria-labelledby="home-hero-title">
-    <div class="hero-panel">
-        <h1 class="hero-title" id="home-hero-title">
-            <span>Ремонт и строительство</span>
-            <span class="brand-highlight">без лишних хлопот</span>
-        </h1>
-        <p class="hero-description">Найдите надёжного специалиста, сравните предложения и спокойно следите за ходом работ — от первой заявки до готового результата.</p>
-        <div class="hero-panel-actions">
-            <button type="button" class="btn btn-primary hero-action" data-bs-toggle="collapse" data-bs-target="#homeSearchCollapse" aria-expanded="false" aria-controls="homeSearchCollapse">
-                Найти исполнителя <x-icon name="arrow-circle-right" />
-            </button>
-        </div>
-    </div>
-</section>
+    <section class="hero-section" aria-labelledby="home-hero-title">
+        <div class="hero-panel">
 
-<div class="collapse home-search-collapse" id="homeSearchCollapse">
+            <div class="hero-eyebrow">
+                Ремонт и строительство
+            </div>
+
+            <h1 class="hero-title" id="home-hero-title">
+                <span>Ремонт и</span>
+                <span class="brand-highlight">строительство</span>
+            </h1>
+
+            <p class="hero-description">
+                Найдите надёжного специалиста, сравните предложения
+                и спокойно следите за ходом работ — от первой заявки
+                до готового результата.
+            </p>
+
+            <div class="hero-panel-actions">
+                <a href="#home-service-search"
+                   class="btn btn-primary hero-action">
+                    Найти исполнителя
+                    <x-icon name="arrow-circle-right" />
+                </a>
+            </div>
+
+        </div>
+    </section>
+
+<div class="home-search-collapse" id="home-service-search">
     <form action="{{ route('services.index') }}" method="get" class="hero-search" aria-label="Поиск услуг">
         <div class="hero-search-field">
             <label for="home-service-name">Какая работа нужна?</label>

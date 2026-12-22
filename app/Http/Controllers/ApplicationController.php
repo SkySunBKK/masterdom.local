@@ -29,10 +29,24 @@ class ApplicationController extends Controller
         return view('applications.index', compact('applications'));
     }
 
-    public function create()
+    public function create(Request $request)
     {
-        $categories = Category::where('is_active', true)->with(['subcategories' => fn ($query) => $query->where('is_active', true)])->orderBy('name')->get();
-        return view('applications.create', compact('categories'));
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $selectedCategoryId = old('category_id', $request->query('category_id'));
+
+        if (!$categories->contains('id', (int) $selectedCategoryId)) {
+            $selectedCategoryId = null;
+        }
+
+        $subcategories = collect();
+        if ($selectedCategoryId) {
+            $subcategories = Subcategory::where('category_id', $selectedCategoryId)
+                ->where('is_active', true)
+                ->orderBy('name')
+                ->get();
+        }
+
+        return view('applications.create', compact('categories', 'selectedCategoryId', 'subcategories'));
     }
 
     public function store(Request $request)
@@ -112,14 +126,25 @@ class ApplicationController extends Controller
         return view('applications.show', compact('application'));
     }
 
-    public function edit(Application $application)
+    public function edit(Request $request, Application $application)
     {
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_if($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists(), 403);
         abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
 
-        $categories = Category::where('is_active', true)->with(['subcategories' => fn ($query) => $query->where('is_active', true)])->orderBy('name')->get();
-        return view('applications.edit', compact('application', 'categories'));
+        $categories = Category::where('is_active', true)->orderBy('name')->get();
+        $selectedCategoryId = old('category_id', $request->query('category_id', $application->category_id));
+
+        if (!$categories->contains('id', (int) $selectedCategoryId)) {
+            $selectedCategoryId = $application->category_id;
+        }
+
+        $subcategories = Subcategory::where('category_id', $selectedCategoryId)
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('applications.edit', compact('application', 'categories', 'selectedCategoryId', 'subcategories'));
     }
 
     public function update(Request $request, Application $application)
@@ -184,8 +209,9 @@ class ApplicationController extends Controller
         return redirect()->route('applications.show', $application)->with('success', 'Заявка обновлена.');
     }
 
-    public function cancel(Application $application)
+    public function cancel(Request $request, Application $application)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отмену заявки.']);
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_if($application->is_blocked, 403, 'Заявка заблокирована администратором.');
         abort_if($application->proposals()->where('status', 'Принято')->exists(), 403, 'После выбора исполнителя отмена возможна через обращение в поддержку.');
@@ -206,8 +232,9 @@ class ApplicationController extends Controller
         return redirect()->route('applications.show', $application)->with('success', 'Заявка отменена.');
     }
 
-    public function chooseExecutor(Application $application)
+    public function chooseExecutor(Request $request, Application $application)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите переход к выбору исполнителя.']);
         abort_unless($application->customer_id === Auth::id(), 403);
         abort_unless($application->status?->name === 'Открыта' && !$application->is_blocked, 403);
         abort_unless($application->proposals()->where('status', 'Ожидает рассмотрения')->exists(), 422, 'Сначала получите хотя бы одно предложение.');

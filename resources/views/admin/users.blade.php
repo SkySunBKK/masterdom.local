@@ -48,12 +48,12 @@
                     <td>{{ $user->city }}</td>
                     <td>
                         @if($user->is_blocked)
-                            <span class="badge text-bg-danger">Заблокирован</span>
+                            <x-status-badge status="Заблокирован" />
                             @if($user->block_reason)
                                 <div class="small text-danger">{{ $user->block_reason }}</div>
                             @endif
                         @else
-                            <span class="badge text-bg-success">Активен</span>
+                            <x-status-badge status="Активен" />
                         @endif
                     </td>
                     <td>
@@ -86,12 +86,14 @@
                                 </form>
                             </details>
 
-                            <form method="post" action="{{ route('admin.users.toggle', $user) }}" onsubmit="return confirm('{{ $user->is_blocked ? 'Разблокировать пользователя?' : 'Заблокировать пользователя?' }}')">
+                            <form method="post" action="{{ route('admin.users.toggle', $user) }}">
                                 @csrf
                                 @if(!$user->is_blocked)
                                     <input type="text" name="block_reason" class="form-control form-control-sm mb-1" placeholder="Причина блокировки" required>
+                                    <x-confirm-action id="confirm-user-{{ $user->id }}" label="Подтверждаю блокировку пользователя" />
                                     <button class="btn btn-sm btn-outline-danger">Заблокировать</button>
                                 @else
+                                    <x-confirm-action id="confirm-user-{{ $user->id }}" label="Подтверждаю разблокировку пользователя" />
                                     <button class="btn btn-sm btn-outline-success">Разблокировать</button>
                                 @endif
                             </form>

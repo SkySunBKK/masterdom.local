@@ -111,6 +111,7 @@ class AdminController extends Controller
 
     public function toggleUser(Request $request, User $user)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите действие.']);
         abort_if($user->id === Auth::id() || $user->isAdmin(), 403, 'Нельзя блокировать текущего администратора.');
         if (!$user->is_blocked) {
             $request->validate(['block_reason' => ['required', 'string', 'max:1000']], ['required' => 'Укажите причину блокировки.']);
@@ -159,6 +160,7 @@ class AdminController extends Controller
 
     public function toggleApplication(Request $request, Application $application)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите действие.']);
         if (!$application->is_blocked) {
             $request->validate(['block_reason' => ['required', 'string', 'max:1000']], ['required' => 'Укажите причину блокировки.']);
             $application->is_blocked = true;
@@ -200,6 +202,7 @@ class AdminController extends Controller
 
     public function moderateExecutor(Request $request, User $user)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выбранное решение.']);
         abort_unless($user->isExecutor(), 404);
         $request->validate([
             'decision' => ['required', 'in:approved,rejected,blocked,active'],
@@ -247,6 +250,7 @@ class AdminController extends Controller
 
     public function toggleReview(Request $request, Review $review)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите действие.']);
         if (!$review->is_hidden) {
             $request->validate(['hidden_reason' => ['required', 'string', 'max:1000']], ['required' => 'Укажите причину скрытия.']);
             $review->is_hidden = true;

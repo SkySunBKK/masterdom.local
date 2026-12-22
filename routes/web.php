@@ -20,6 +20,7 @@ Route::get('/auth', [PageController::class, 'auth'])->name('auth');
 Route::post('/register', [UserController::class, 'register'])->name('register');
 Route::post('/login', [UserController::class, 'login'])->name('login');
 Route::post('/logout', [PageController::class, 'logout'])->name('logout');
+Route::post('/theme/toggle', [PageController::class, 'toggleTheme'])->name('theme.toggle');
 
 Route::get('/services', [PageController::class, 'services'])->name('services.index');
 Route::get('/services/{serviceType}', [PageController::class, 'serviceShow'])->name('services.show');

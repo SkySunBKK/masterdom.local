@@ -20,7 +20,7 @@
                 </p>
                 <p class="small text-muted">Адрес выполнения работ: {{ $application->address }}</p>
             </div>
-            <span class="badge text-bg-warning">{{ $application->status->name }}</span>
+            <x-status-badge :status="$application->status->name" />
         </div>
         <p class="mt-2">{{ $application->description }}</p>
         <p class="fw-semibold">Согласованная стоимость: {{ number_format($proposal->total_cost, 2, ',', ' ') }} ₽ · Срок: {{ $proposal->estimated_duration }}</p>
@@ -30,7 +30,7 @@
             <div class="step-item">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <strong>{{ $step->title }}</strong>
-                    <span class="badge text-bg-light">{{ $step->stage->name }}</span>
+                    <x-status-badge :status="$step->stage->name" />
                 </div>
                 <p class="small text-secondary mb-1">{{ $step->description }}</p>
                 <p class="small text-muted">
@@ -59,8 +59,9 @@
                         </form>
                     @endif
                     @if(in_array($step->stage->name, ['Запланирован', 'В работе', 'На доработке'], true))
-                        <form method="post" action="{{ route('steps.submit', $step) }}" class="d-inline" onsubmit="return confirm('Отправить этап заказчику на проверку?')">
+                        <form method="post" action="{{ route('steps.submit', $step) }}" class="d-inline">
                             @csrf
+                            <x-confirm-action id="confirm-step-submit-{{ $step->id }}" label="Подтверждаю отправку этапа на проверку" />
                             <button class="btn btn-sm btn-success"><x-icon name="check" />Отправить на проверку</button>
                         </form>
                         <details class="mt-2">
@@ -125,8 +126,9 @@
                 </form>
             </div>
             <div class="mt-3">
-                <form method="post" action="{{ route('applications.submit', $application) }}" onsubmit="return confirm('Отправить весь заказ на итоговую проверку?')">
+                <form method="post" action="{{ route('applications.submit', $application) }}">
                     @csrf
+                    <x-confirm-action id="confirm-order-submit-{{ $application->id }}" label="Подтверждаю отправку всего заказа на проверку" />
                     <button class="btn btn-primary"><x-icon name="check" />Отправить заказ на проверку</button>
                 </form>
             </div>

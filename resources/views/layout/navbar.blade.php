@@ -6,11 +6,7 @@
                 <img class="brand-mark brand-mark-dark" src="{{ asset('images/icons/brand-mark-dark.svg') }}" alt="">
             </a>
 
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Открыть меню">
-                <x-icon name="menu" />
-            </button>
-
-            <div class="collapse navbar-collapse" id="navbarScroll">
+            <div class="navbar-collapse navbar-collapse-static">
                 <ul class="navbar-nav">
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('index') ? 'active' : '' }}" href="{{ route('index') }}">Главная</a></li>
                     <li class="nav-item"><a class="nav-link {{ request()->routeIs('services.*') ? 'active' : '' }}" href="{{ route('services.index') }}">Услуги</a></li>
@@ -34,9 +30,12 @@
                 </ul>
 
                 <div class="nav-actions">
-                    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему" aria-pressed="false">
-                        <x-icon name="theme" />
-                    </button>
+                    <form method="post" action="{{ route('theme.toggle') }}" class="theme-toggle-form">
+                        @csrf
+                        <button type="submit" class="theme-toggle" aria-label="{{ session('theme', 'light') === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему' }}" title="{{ session('theme', 'light') === 'dark' ? 'Включить светлую тему' : 'Включить тёмную тему' }}">
+                            <x-icon name="theme" />
+                        </button>
+                    </form>
                     @guest
                         <a href="{{ route('auth') }}" class="btn btn-login"><x-icon name="login" />Войти</a>
                         <a href="{{ route('registration') }}" class="btn btn-create"><x-icon name="register" />Регистрация</a>

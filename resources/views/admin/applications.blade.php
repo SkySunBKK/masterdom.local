@@ -45,7 +45,7 @@
             <div class="application-card">
                 <div class="d-flex justify-content-between flex-wrap gap-2">
                     <strong>#{{ $application->id }} · {{ $application->title }}</strong>
-                    <span class="badge text-bg-light">{{ $application->status->name }}</span>
+                    <x-status-badge :status="$application->status->name" />
                 </div>
                 <div class="small text-muted mt-2">
                     {{ $application->customer->surname }} {{ $application->customer->name }} ({{ $application->customer->login }})
@@ -57,12 +57,14 @@
                         <span class="small">{{ $application->category->name }} / {{ $application->subcategory->name }} · {{ $application->proposals_count }} предложений</span>
                         <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.applications.show', $application) }}">Подробнее и история</a>
                     </div>
-                    <form method="post" action="{{ route('admin.applications.toggle', $application) }}" class="d-flex gap-2" onsubmit="return confirm('{{ $application->is_blocked ? 'Разблокировать заявку?' : 'Заблокировать заявку?' }}')">
+                    <form method="post" action="{{ route('admin.applications.toggle', $application) }}" class="d-flex gap-2">
                         @csrf
                         @if(!$application->is_blocked)
                             <input class="form-control form-control-sm" name="block_reason" placeholder="Причина блокировки" required>
+                            <x-confirm-action id="confirm-application-{{ $application->id }}" label="Подтверждаю блокировку заявки" />
                             <button class="btn btn-sm btn-outline-danger">Заблокировать</button>
                         @else
+                            <x-confirm-action id="confirm-application-{{ $application->id }}" label="Подтверждаю разблокировку заявки" />
                             <button class="btn btn-sm btn-outline-success">Разблокировать</button>
                         @endif
                     </form>

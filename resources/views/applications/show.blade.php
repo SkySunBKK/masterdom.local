@@ -9,7 +9,7 @@
             <h1>{{ $application->title }}</h1>
             <p class="text-secondary mb-0">{{ $application->city }} · {{ $application->created_at->format('d.m.Y') }}</p>
         </div>
-        <span class="badge text-bg-warning status-large">{{ $application->status->name }}</span>
+        <x-status-badge :status="$application->status->name" size="large" />
     </div>
 </div>
 
@@ -40,14 +40,16 @@
             @if(!$application->is_blocked && in_array($application->status->name, ['Открыта', 'Выбор исполнителя'], true) && !$application->proposals->contains('status', 'Принято'))
                 <div class="mt-3 d-flex gap-2 flex-wrap">
                     @if($application->status->name === 'Открыта' && $application->proposals->contains('status', 'Ожидает рассмотрения'))
-                        <form method="post" action="{{ route('applications.chooseExecutor', $application) }}" onsubmit="return confirm('Перейти к выбору исполнителя? Новые предложения по заявке перестанут приниматься.')">
+                        <form method="post" action="{{ route('applications.chooseExecutor', $application) }}">
                             @csrf
+                            <x-confirm-action id="confirm-choose-executor-{{ $application->id }}" label="Подтверждаю переход к выбору исполнителя" />
                             <button class="btn btn-primary btn-sm">Перейти к выбору исполнителя</button>
                         </form>
                     @endif
                     <a class="btn btn-outline-primary btn-sm" href="{{ route('applications.edit', $application) }}">Редактировать</a>
-                    <form method="post" action="{{ route('applications.cancel', $application) }}" onsubmit="return confirm('Отменить заявку?')">
+                    <form method="post" action="{{ route('applications.cancel', $application) }}">
                         @csrf
+                        <x-confirm-action id="confirm-cancel-{{ $application->id }}" label="Подтверждаю отмену заявки" />
                         <button class="btn btn-outline-danger btn-sm">Отменить заявку</button>
                     </form>
                 </div>
@@ -65,7 +67,7 @@
                     <div class="step-item">
                         <div class="d-flex justify-content-between flex-wrap gap-2">
                             <strong>{{ $step->title }}</strong>
-                            <span class="badge text-bg-light">{{ $step->stage->name }}</span>
+                            <x-status-badge :status="$step->stage->name" />
                         </div>
                         <p class="small text-secondary mt-2 mb-1">{{ $step->description }}</p>
                         <div class="small text-muted">
@@ -87,8 +89,9 @@
                         @endif
                         @if($step->stage->name === 'На проверке')
                             <div class="d-flex flex-wrap gap-2 mt-2">
-                                <form method="post" action="{{ route('steps.confirm', $step) }}" onsubmit="return confirm('Подтвердить выполнение этапа?')">
+                                <form method="post" action="{{ route('steps.confirm', $step) }}">
                                     @csrf
+                                    <x-confirm-action id="confirm-step-{{ $step->id }}" label="Подтверждаю выполнение этапа" />
                                     <button class="btn btn-sm btn-success">Подтвердить этап</button>
                                 </form>
                                 <form method="post" action="{{ route('steps.revision', $step) }}" class="revision-form">
@@ -108,8 +111,9 @@
                 <h2 class="h5">Итоговая проверка заказа</h2>
                 <p class="text-secondary">Все этапы завершены. Подтвердите результат или верните заказ на доработку.</p>
                 <div class="d-flex flex-wrap gap-2">
-                    <form method="post" action="{{ route('applications.confirm', $application) }}" onsubmit="return confirm('Подтвердить завершение заказа?')">
+                    <form method="post" action="{{ route('applications.confirm', $application) }}">
                         @csrf
+                        <x-confirm-action id="confirm-order-{{ $application->id }}" label="Подтверждаю завершение заказа" />
                         <button class="btn btn-success"><x-icon name="check" />Подтвердить завершение</button>
                     </form>
                     <form method="post" action="{{ route('applications.revision', $application) }}" class="revision-form">
@@ -129,7 +133,7 @@
                 <div class="proposal-card">
                     <div class="d-flex justify-content-between gap-2">
                         <strong>{{ $proposal->executor->organization_name ?: $proposal->executor->surname . ' ' . $proposal->executor->name }}</strong>
-                        <span class="badge text-bg-light">{{ $proposal->status }}</span>
+                        <x-status-badge :status="$proposal->status" />
                     </div>
                     <p class="small text-muted mb-2">{{ $proposal->executor->city }} · {{ optional($proposal->sent_at)->format('d.m.Y H:i') }}</p>
                     <p class="mb-1"><strong>{{ number_format($proposal->total_cost, 2, ',', ' ') }} ₽</strong> · {{ $proposal->estimated_duration }}</p>
@@ -139,12 +143,14 @@
                     @endif
                     @if(!$application->is_blocked && $proposal->status === 'Ожидает рассмотрения' && in_array($application->status->name, ['Открыта', 'Выбор исполнителя'], true))
                         <div class="d-flex gap-2">
-                            <form method="post" action="{{ route('proposals.accept', $proposal) }}" onsubmit="return confirm('Выбрать этого исполнителя? Все остальные предложения будут отклонены.')">
+                            <form method="post" action="{{ route('proposals.accept', $proposal) }}">
                                 @csrf
+                                <x-confirm-action id="confirm-accept-proposal-{{ $proposal->id }}" label="Подтверждаю выбор этого исполнителя" />
                                 <button class="btn btn-sm btn-primary"><x-icon name="check" />Выбрать исполнителя</button>
                             </form>
-                            <form method="post" action="{{ route('proposals.reject', $proposal) }}" onsubmit="return confirm('Отклонить предложение?')">
+                            <form method="post" action="{{ route('proposals.reject', $proposal) }}">
                                 @csrf
+                                <x-confirm-action id="confirm-reject-proposal-{{ $proposal->id }}" label="Подтверждаю отклонение предложения" />
                                 <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Отклонить</button>
                             </form>
                         </div>

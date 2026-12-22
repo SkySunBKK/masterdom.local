@@ -25,12 +25,12 @@
                 <div class="col-12">
                     <strong>Статус:</strong>
                     @if($user->is_blocked)
-                        <span class="badge text-bg-danger">Заблокирован</span>
+                        <x-status-badge status="Заблокирован" />
                         @if($user->block_reason)
                             <span class="text-danger">{{ $user->block_reason }}</span>
                         @endif
                     @else
-                        <span class="badge text-bg-success">Активен</span>
+                        <x-status-badge status="Активен" />
                     @endif
                 </div>
             </div>
@@ -41,7 +41,7 @@
                 <h2 class="h5">Профиль исполнителя</h2>
                 <p class="small text-muted mb-2">
                     Статус модерации:
-                    <span class="badge text-bg-light">{{ $statusNames[$user->profile->moderation_status] ?? $user->profile->moderation_status }}</span>
+                    <x-status-badge :status="$user->profile->moderation_status" :label="$statusNames[$user->profile->moderation_status] ?? $user->profile->moderation_status" />
                 </p>
                 @if($user->profile->moderation_comment)
                     <p class="small text-danger">Комментарий модератора: {{ $user->profile->moderation_comment }}</p>
@@ -71,7 +71,7 @@
                         <strong>{{ $service->serviceType->name }}</strong>
                         <div>{{ $service->description }}</div>
                         <div>от {{ number_format($service->min_price, 0, ',', ' ') }} ₽ / {{ $service->unit }}</div>
-                        <span class="badge text-bg-light">{{ $service->is_active ? ($service->moderation_status === 'approved' ? 'Опубликована' : 'На проверке') : 'Скрыта' }}</span>
+                        <x-status-badge :status="$service->is_active ? ($service->moderation_status === 'approved' ? 'Опубликована' : 'На проверке') : 'Скрыта'" />
                     </div>
                 @empty
                     <p class="small text-muted mb-0">Услуги не добавлены.</p>
@@ -87,7 +87,7 @@
                 <div class="history-list">
                     <div>
                         <a href="{{ route('admin.applications.show', $application) }}">#{{ $application->id }} · {{ $application->title }}</a>
-                        <span class="badge text-bg-light">{{ $application->status->name }}</span>
+                        <x-status-badge :status="$application->status->name" />
                         <span>{{ $application->created_at->format('d.m.Y') }}</span>
                     </div>
                 </div>
@@ -105,7 +105,7 @@
                 <div class="history-list">
                     <div>
                         <a href="{{ route('admin.applications.show', $order->application) }}">#{{ $order->application->id }} · {{ $order->application->title }}</a>
-                        <span class="badge text-bg-light">{{ $order->application->status->name }}</span>
+                        <x-status-badge :status="$order->application->status->name" />
                         <span>{{ number_format($order->total_cost, 2, ',', ' ') }} ₽</span>
                     </div>
                     <p class="small text-muted mb-0">Заказчик: {{ $order->application->customer->surname }} {{ $order->application->customer->name }}</p>

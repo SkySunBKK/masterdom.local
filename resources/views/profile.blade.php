@@ -8,17 +8,23 @@
 </div>
 
 @if($user->isExecutor())
-    @if($profile->moderation_status === 'pending')
-        <div class="alert alert-warning">Профиль находится на модерации. До одобрения вы не сможете отправлять предложения.</div>
-    @elseif($profile->moderation_status === 'approved')
-        <div class="alert alert-success">Профиль одобрен и доступен заказчикам.</div>
-    @elseif($profile->moderation_status === 'rejected')
-        <div class="alert alert-danger">Профиль отклонён. Исправьте замечания администратора: {{ $profile->moderation_comment }}</div>
-    @elseif($profile->moderation_status === 'blocked')
-        <div class="alert alert-danger">Деятельность исполнителя приостановлена администратором: {{ $profile->moderation_comment }}</div>
-    @else
-        <div class="alert alert-info">Заполните профиль и отправьте его на модерацию.</div>
-    @endif
+    <div class="profile-moderation-state mb-4">
+        <div class="d-flex align-items-center flex-wrap gap-2 mb-2">
+            <strong>Статус профиля:</strong>
+            <x-status-badge :status="$profile->moderation_status" :label="['draft' => 'Черновик', 'pending' => 'На модерации', 'approved' => 'Одобрен', 'rejected' => 'Отклонён', 'blocked' => 'Заблокирован'][$profile->moderation_status] ?? $profile->moderation_status" />
+        </div>
+        @if($profile->moderation_status === 'pending')
+            <div class="alert alert-warning mb-0">Профиль находится на модерации. До одобрения вы не сможете отправлять предложения.</div>
+        @elseif($profile->moderation_status === 'approved')
+            <div class="alert alert-success mb-0">Профиль одобрен и доступен заказчикам.</div>
+        @elseif($profile->moderation_status === 'rejected')
+            <div class="alert alert-danger mb-0">Профиль отклонён. Исправьте замечания администратора: {{ $profile->moderation_comment }}</div>
+        @elseif($profile->moderation_status === 'blocked')
+            <div class="alert alert-danger mb-0">Деятельность исполнителя приостановлена администратором: {{ $profile->moderation_comment }}</div>
+        @else
+            <div class="alert alert-info mb-0">Заполните профиль и отправьте его на модерацию.</div>
+        @endif
+    </div>
 @endif
 
 <div class="row g-4">
@@ -161,8 +167,9 @@
                                 @if($item->description)
                                     <p class="small p-2 mb-0">{{ $item->description }}</p>
                                 @endif
-                                <form method="post" action="{{ route('profile.portfolio.delete', $item) }}" class="p-2" onsubmit="return confirm('Удалить фотографию?')">
+                                <form method="post" action="{{ route('profile.portfolio.delete', $item) }}" class="p-2">
                                     @csrf
+                                    <x-confirm-action id="confirm-portfolio-{{ $item->id }}" label="Подтверждаю удаление фотографии" />
                                     <button class="btn btn-sm btn-outline-danger w-100"><x-icon name="delete" />Удалить</button>
                                 </form>
                             </div>
@@ -199,9 +206,7 @@
                     <div class="simple-card h-100">
                         <div class="d-flex justify-content-between gap-2">
                             <strong>{{ $service->serviceType->name }}</strong>
-                            <span class="badge {{ !$service->is_active ? 'text-bg-secondary' : ($service->moderation_status === 'approved' ? 'text-bg-success' : 'text-bg-warning') }}">
-                                {{ !$service->is_active ? 'Скрыта' : ($service->moderation_status === 'approved' ? 'Опубликована' : 'На проверке') }}
-                            </span>
+                            <x-status-badge :status="!$service->is_active ? 'Скрыта' : ($service->moderation_status === 'approved' ? 'Опубликована' : 'На проверке')" />
                         </div>
                         <p class="small text-secondary mt-2">{{ $service->description }}</p>
                         <p class="fw-semibold">от {{ number_format($service->min_price, 0, ',', ' ') }} ₽ / {{ $service->unit }}</p>
@@ -231,8 +236,9 @@
                                 <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
                             </form>
                         </details>
-                        <form method="post" action="{{ route('executor.services.delete', $service) }}" onsubmit="return confirm('{{ $service->is_active ? 'Скрыть' : 'Восстановить' }} это предложение?')">
+                        <form method="post" action="{{ route('executor.services.delete', $service) }}">
                             @csrf
+                            <x-confirm-action id="confirm-service-{{ $service->id }}" label="Подтверждаю {{ $service->is_active ? 'скрытие' : 'восстановление' }} предложения" />
                             <button class="btn btn-sm btn-outline-{{ $service->is_active ? 'danger' : 'success' }}">{{ $service->is_active ? 'Скрыть предложение' : 'Восстановить предложение' }}</button>
                         </form>
                     </div>

@@ -6,6 +6,6 @@
 - `public/bootstrap-5.3.8-dist/css/variables.css` — светлая/тёмная палитра.
 - `public/bootstrap-5.3.8-dist/css/custom.css` — компоненты и адаптивность.
 - `public/fonts/fonts.css` — подключение пользовательских WOFF2-шрифтов.
-- `public/js/theme.js` — переключатель светлой и тёмной темы.
+- Переключение светлой и тёмной темы — серверный POST-обработчик `PageController::toggleTheme()` и маршрут `theme.toggle`; выбранная тема хранится в сессии Laravel. В клиентской части JavaScript не используется.
 
 Весь сайт использует общий `resources/views/layout/app.blade.php` и `resources/views/layout/navbar.blade.php`.

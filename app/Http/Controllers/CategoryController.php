@@ -53,8 +53,9 @@ class CategoryController extends Controller
         return back()->with('success', 'Категория обновлена.');
     }
 
-    public function destroy(Category $category)
+    public function destroy(Request $request, Category $category)
     {
+        $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите деактивацию категории.']);
         $hasApplications = $category->applications()->exists();
         $hasExecutors = User::where('category_id', $category->id)->exists();
         $hasServices = Service::whereHas('serviceType.subcategory', fn ($query) => $query->where('category_id', $category->id))->exists();

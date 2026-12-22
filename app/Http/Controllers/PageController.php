@@ -67,6 +67,16 @@ class PageController extends Controller
         return view('registration', compact('categories'));
     }
 
+    public function toggleTheme(Request $request)
+    {
+        $currentTheme = $request->session()->get('theme', 'light');
+        $newTheme = $currentTheme === 'dark' ? 'light' : 'dark';
+
+        $request->session()->put('theme', $newTheme);
+
+        return redirect()->back();
+    }
+
     public function logout(Request $request)
     {
         Auth::logout();
