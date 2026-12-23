@@ -81,18 +81,18 @@
                     </div>
 
                     <div class="category-card-content">
-                        <div class="category-card-head">
-                            <h3>{{ $category->name }}</h3>
-                            <span class="category-card-arrow" aria-hidden="true">
-                <x-icon name="arrow-right" />
-            </span>
-                        </div>
+                        <h3>{{ $category->name }}</h3>
 
                         <p>{{ Str::limit($category->description ?: 'Подберите подходящего специалиста для ваших задач.', 72) }}</p>
 
-                        <span class="category-card-count">
+                        <div class="category-card-footer">
+        <span class="category-card-count">
             {{ $category->completed_count }} завершённых заказов
         </span>
+                            <span class="category-card-arrow" aria-hidden="true">
+            <x-icon name="arrow-right" />
+        </span>
+                        </div>
                     </div>
                 </a>
             @empty
@@ -113,14 +113,28 @@
                 <a class="executor-card" href="{{ route('executors.show', $executor) }}">
                     <div class="executor-card-top">
                         @if($executor->profile?->avatar_url)
-                            <img class="executor-avatar" src="{{ asset($executor->profile->avatar_url) }}" alt="Фото исполнителя">
+                            <img class="executor-avatar"
+                                 src="{{ asset($executor->profile->avatar_url) }}"
+                                 alt="Фото исполнителя"
+                                 loading="lazy">
                         @else
                             <span class="executor-avatar avatar-placeholder">{{ mb_substr($executor->name, 0, 1) }}</span>
                         @endif
                         <span class="executor-city">{{ $executor->city }}</span>
                     </div>
+
                     <h3>{{ $executor->organization_name ?: trim($executor->surname . ' ' . $executor->name) }}</h3>
-                    <div class="rating-line"><x-icon name="star-filled" />{{ number_format($executor->average_rating ?? 0, 1) }} <span>{{ $executor->completed_orders_count }} завершённых заказов</span></div>
+
+                    <div class="executor-card-footer">
+                        <div class="rating-line">
+                            <x-icon name="star-filled" />
+                            {{ number_format($executor->average_rating ?? 0, 1) }}
+                            <span>{{ $executor->completed_orders_count }} завершённых заказов</span>
+                        </div>
+                        <span class="executor-card-arrow" aria-hidden="true">
+                    <x-icon name="arrow-right" />
+                </span>
+                    </div>
                 </a>
             @empty
                 <div class="empty-state">Пока нет исполнителей с одобренными профилями.</div>
