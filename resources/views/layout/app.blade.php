@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/variables.css') }}">
     <link rel="stylesheet" href="{{ asset('fonts/fonts.css') }}">
-    <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/custom.css') }}?v=20261222-2">
+    <link rel="stylesheet" href="{{ asset('bootstrap-5.3.8-dist/css/custom.css') }}?v=20261223-3">
     @stack('styles')
 </head>
 <body class="@yield('body_class')">

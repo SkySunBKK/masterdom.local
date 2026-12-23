@@ -3,13 +3,13 @@
 @section('content')
 <div class="page-heading">
     <a href="{{ route('applications.index') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
-    <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mt-3">
+    <div class="application-title-row mt-3">
         <div>
             <span class="eyebrow">{{ $application->category->name }} / {{ $application->subcategory->name }}</span>
             <h1>{{ $application->title }}</h1>
             <p class="text-secondary mb-0">{{ $application->city }} · {{ $application->created_at->format('d.m.Y') }}</p>
         </div>
-        <x-status-badge :status="$application->status->name" size="large" />
+        <x-status-badge :status="$application->status->name" size="large" class="application-title-status" />
     </div>
 </div>
 
@@ -46,7 +46,7 @@
                             <button class="btn btn-primary btn-sm">Перейти к выбору исполнителя</button>
                         </form>
                     @endif
-                    <a class="btn btn-outline-primary btn-sm" href="{{ route('applications.edit', $application) }}">Редактировать</a>
+                    <a class="btn btn-outline-primary btn-sm application-edit-button" href="{{ route('applications.edit', $application) }}">Редактировать</a>
                     <form method="post" action="{{ route('applications.cancel', $application) }}">
                         @csrf
                         <x-confirm-action id="confirm-cancel-{{ $application->id }}" label="Подтверждаю отмену заявки" />
@@ -65,9 +65,9 @@
                 <h2 class="h5">Этапы выполнения</h2>
                 @foreach($application->steps as $step)
                     <div class="step-item">
-                        <div class="d-flex justify-content-between flex-wrap gap-2">
+                        <div class="application-step-heading">
                             <strong>{{ $step->title }}</strong>
-                            <x-status-badge :status="$step->stage->name" />
+                            <x-status-badge :status="$step->stage->name" class="application-step-status" />
                         </div>
                         <p class="small text-secondary mt-2 mb-1">{{ $step->description }}</p>
                         <div class="small text-muted">
@@ -88,7 +88,7 @@
                             </div>
                         @endif
                         @if($step->stage->name === 'На проверке')
-                            <div class="d-flex flex-wrap gap-2 mt-2">
+                            <div class="application-step-actions mt-2">
                                 <form method="post" action="{{ route('steps.confirm', $step) }}">
                                     @csrf
                                     <x-confirm-action id="confirm-step-{{ $step->id }}" label="Подтверждаю выполнение этапа" />

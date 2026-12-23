@@ -146,7 +146,7 @@
                     @if(!$notification->is_read)
                         <form method="post" action="{{ route('notifications.read', $notification) }}">
                             @csrf
-                            <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Отметить прочитанным</button>
+                            <button class="btn btn-sm btn-outline-primary notification-read-button"><x-icon name="check" />Отметить прочитанным</button>
                         </form>
                     @endif
                 </div>
@@ -188,7 +188,7 @@
                         <label class="form-label">Описание</label>
                         <input class="form-control" name="description" maxlength="500">
                     </div>
-                    <button class="btn btn-outline-primary btn-sm"><x-icon name="upload" />Добавить в портфолио</button>
+                    <button class="btn btn-outline-primary btn-sm portfolio-add-button"><x-icon name="upload" />Добавить в портфолио</button>
                 </form>
             </div>
         @endif

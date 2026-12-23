@@ -2009,3 +2009,366 @@ html[data-theme="dark"] .executor-card-count {
         flex-basis: 14px;
     }
 }
+
+
+/* ===== FINAL UI ALIGNMENT FIXES 2026-12-23 ===== */
+
+/* Единственная ширина основного контейнера: шапка, страницы, главная и футер. */
+:root { --md-shell-width: min(82%, 1240px); }
+.navbar-custom,
+.container,
+main.page-container,
+.home-content,
+.footer-inner {
+    width: var(--md-shell-width);
+    max-width: 1240px;
+}
+.container { padding-right: 12px; padding-left: 12px; }
+main.page-container { padding: 42px 12px 76px; }
+.home-content { padding: 52px 0 78px; }
+
+/* Шапка: постоянная высота и неизменная базовая геометрия. */
+.site-header { min-height: 88px; flex: 0 0 auto; }
+.navbar-custom { min-height: 88px; }
+.navbar-inner { min-height: 88px; flex-wrap: nowrap; }
+.navbar-collapse-static { min-height: 88px; }
+.navbar-custom .navbar-nav { flex-wrap: nowrap; min-width: 0; }
+.navbar-custom .nav-item { flex: 0 0 auto; }
+.navbar-custom .nav-link { display: inline-flex; min-height: 40px; align-items: center; }
+.nav-actions { min-height: 43px; align-self: center; flex-wrap: nowrap; white-space: nowrap; }
+.nav-actions .btn { flex: 0 0 auto; }
+.nav-link-notifications { display: inline-flex !important; align-items: center; gap: 7px; }
+.navbar-custom .nav-link-notifications .notification-count {
+    display: inline-flex;
+    min-width: 19px;
+    height: 19px;
+    align-items: center;
+    justify-content: center;
+    margin: 0;
+    padding: 0 5px;
+    border-radius: 999px;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+}
+
+/* Кнопки: единый характер наведения и корректный цвет SVG. */
+.btn {
+    gap: 8px;
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease,
+        box-shadow .16s ease, transform .16s ease;
+}
+.btn:not(:disabled):not(.disabled):hover {
+    transform: translateY(-1px);
+    box-shadow: var(--md-shadow-small);
+}
+.btn:not(:disabled):not(.disabled):active {
+    transform: translateY(0);
+    box-shadow: none;
+}
+.btn:disabled,
+.btn.disabled { cursor: not-allowed; transform: none; box-shadow: none; }
+.btn-success,
+.btn-danger { color: #FFFFFF; }
+.btn-success:hover { border-color: #274D40; background: #274D40; color: #FFFFFF; }
+.btn-danger:hover { border-color: #923F3B; background: #923F3B; color: #FFFFFF; }
+.btn-outline-primary:hover .icon-slot img,
+.btn-outline-success:hover .icon-slot img,
+.btn-outline-danger:hover .icon-slot img,
+.btn-success .icon-slot img,
+.btn-danger .icon-slot img {
+    filter: brightness(0) invert(1) !important;
+}
+.btn .icon-slot img { transition: filter .16s ease; }
+.btn-primary .icon-slot img,
+.btn-login .icon-slot img,
+.btn-create .icon-slot img,
+.hero-action .icon-slot img { filter: var(--md-button-icon-filter); }
+.btn-outline-primary .icon-slot img,
+.btn-outline-success .icon-slot img,
+.btn-outline-danger .icon-slot img { filter: var(--md-icon-filter); }
+.btn-light:hover .icon-slot img,
+.btn-outline-secondary:hover .icon-slot img { filter: var(--md-icon-filter); }
+.btn .icon-slot { flex: 0 0 18px; }
+
+/* Карточка заказа исполнителя: заголовок и статус находятся на одной оси. */
+.executor-order-card { padding: 24px; }
+.executor-order-heading,
+.executor-order-step-heading,
+.application-title-row,
+.application-step-heading,
+.application-list-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+}
+.executor-order-heading-main { min-width: 0; flex: 1 1 auto; }
+.executor-order-heading-main h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
+.executor-order-status,
+.executor-step-status,
+.application-title-status,
+.application-step-status,
+.application-list-status {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+.executor-order-heading > .executor-order-status { margin-top: 2px; }
+.executor-order-step-heading { align-items: center; margin-bottom: 10px; }
+.executor-order-step-heading > strong,
+.application-step-heading > strong { min-width: 0; overflow-wrap: anywhere; }
+.step-item { display: flex; flex-direction: column; gap: 8px; }
+.step-item > p { margin-bottom: 0; }
+.executor-step-actions,
+.application-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+    margin-top: 10px;
+}
+.executor-step-action-form,
+.application-step-actions > form {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+}
+.executor-step-actions .btn,
+.application-step-actions .btn { min-height: 36px; }
+.executor-step-actions details { flex: 1 1 100%; }
+.executor-step-actions details summary { display: inline-block; padding: 5px 0; }
+.application-step-heading { align-items: center; }
+.application-title-row { align-items: center; }
+.application-title-row > div { min-width: 0; flex: 1 1 auto; }
+.application-title-status { margin-top: 4px; }
+.application-edit-button,
+.application-details-button {
+    width: fit-content;
+    min-width: 0;
+    min-height: 34px;
+    padding: 6px 13px;
+    font-size: 12px;
+    line-height: 1.15;
+}
+.application-list-card-head { align-items: center; }
+.application-list-card .application-list-status { margin-left: auto; }
+
+/* Профиль исполнителя: один вертикальный ритм для всех разделов. */
+.executor-public-page .profile-public-card { margin-bottom: 0 !important; }
+.executor-public-page .section-block { margin-top: 42px; }
+.executor-public-page .section-block > .section-title { margin-bottom: 20px; }
+.executor-public-page .section-block .row { align-items: stretch; }
+.executor-public-page .section-block .service-card,
+.executor-public-page .section-block .simple-card,
+.executor-public-page .section-block .portfolio-card { height: 100%; }
+.executor-public-page .portfolio-card { display: flex; flex-direction: column; }
+.executor-public-page .portfolio-card p { margin-top: auto; }
+.executor-public-page .rating-line { flex-wrap: wrap; row-gap: 5px; }
+
+/* Управление категориями и справочником услуг. */
+.admin-category-create,
+.admin-category-card { padding: 24px; }
+.admin-card-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 18px; }
+.admin-category-create-form,
+.admin-category-edit-form,
+.admin-inline-form,
+.admin-add-form {
+    display: grid;
+    min-width: 0;
+    align-items: end;
+    gap: 12px;
+}
+.admin-category-create-form { grid-template-columns: 1.05fr 1.35fr 1.1fr auto; }
+.admin-category-edit-form { grid-template-columns: 1fr 1.2fr 1fr auto auto; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--md-line); }
+.admin-form-field { display: flex; min-width: 0; flex-direction: column; gap: 5px; }
+.admin-form-field .form-label { margin: 0; }
+.admin-form-field .form-control { width: 100%; min-width: 0; }
+.admin-form-field input[type="file"] { padding: 5px 8px; font-size: 11px; }
+.admin-form-submit { display: flex; align-items: flex-end; }
+.admin-form-submit .btn { min-height: 36px; white-space: nowrap; }
+.admin-active-switch { display: inline-flex; min-height: 36px; align-items: center; gap: 8px; margin: 0; color: var(--md-text); font-size: 12px; white-space: nowrap; }
+.admin-active-switch .form-check-input { margin: 0; }
+.admin-category-heading { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; }
+.admin-category-title { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.admin-subcategories { margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--md-line); }
+.admin-subsection-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.admin-subcategory-card { min-width: 0; margin-top: 12px; padding: 17px; border: 1px solid var(--md-line); border-radius: 13px; background: var(--md-surface-soft); }
+.admin-subcategory-heading { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 13px; }
+.admin-subcategory-edit-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.admin-inline-form { grid-template-columns: minmax(140px, .9fr) minmax(180px, 1.25fr) auto auto; }
+.admin-deactivate-form { display: flex; align-items: flex-end; }
+.admin-deactivate-form .btn { min-height: 36px; white-space: nowrap; }
+.admin-service-types { margin-top: 17px; padding: 15px; border-radius: 10px; background: var(--md-surface); }
+.admin-service-types-title { margin: 0 0 12px; color: var(--md-muted); font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.admin-service-type-row { padding: 12px 0; border-top: 1px solid var(--md-line); }
+.admin-service-type-name { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-bottom: 10px; color: var(--md-heading); font-size: 13px; font-weight: 650; }
+.admin-service-type-controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 10px; }
+.admin-service-type-form { grid-template-columns: minmax(120px, .9fr) minmax(160px, 1.2fr) auto auto; }
+.admin-add-form { grid-template-columns: minmax(140px, 1fr) minmax(160px, 1.2fr) auto; margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--md-line); }
+.admin-add-subcategory { margin-top: 18px; }
+.admin-category-deactivate { margin-top: 20px; padding-top: 15px; border-top: 1px solid var(--md-line); }
+.admin-category-deactivate .confirm-action { max-width: 440px; }
+.admin-category-deactivate .btn { margin-top: 6px; }
+
+/* Футер в ширину шапки и с похожей формой. */
+.site-footer { flex: 0 0 auto; margin-top: auto; padding-top: 24px; border: 0; background: transparent; }
+.footer-inner {
+    display: grid;
+    min-height: 88px;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 18px;
+    margin: 0 auto;
+    padding: 18px 28px;
+    border: 1px solid var(--md-line);
+    border-bottom: 0;
+    border-radius: 26px 26px 0 0;
+    background: var(--md-navbar-bg, var(--md-surface));
+    box-shadow: none;
+}
+.footer-inner > :last-child { justify-self: end; }
+html[data-theme="dark"] .footer-inner { background: var(--md-navbar-bg, #1E1E1E); }
+
+/* Устойчивые размеры бейджей и статусов при длинных подписях. */
+.status-badge { max-width: 100%; min-height: 28px; flex-shrink: 0; line-height: 1.2; }
+.executor-order-status,
+.executor-step-status,
+.application-title-status,
+.application-step-status,
+.application-list-status { white-space: nowrap; }
+
+@media (max-width: 1199.98px) {
+    .navbar-custom,
+    .container,
+    main.page-container,
+    .home-content,
+    .footer-inner { width: 88%; }
+    .admin-category-create-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-category-create-form .admin-form-submit { grid-column: 1 / -1; }
+    .admin-category-edit-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .admin-category-edit-form .admin-form-submit { grid-column: 1 / -1; }
+}
+@media (max-width: 991.98px) {
+    .site-header { min-height: 78px; }
+    .navbar-custom,
+    .container,
+    main.page-container,
+    .home-content,
+    .footer-inner { width: 92%; }
+    .navbar-custom,
+    .navbar-inner,
+    .navbar-collapse-static { min-height: 78px; }
+    .navbar-inner { flex-wrap: wrap; }
+    .navbar-collapse-static { padding-bottom: 14px; }
+    .navbar-custom .navbar-nav { flex-wrap: wrap; }
+    .nav-actions { flex-wrap: wrap; }
+    .admin-subcategory-edit-row,
+    .admin-service-type-controls { grid-template-columns: 1fr; }
+    .admin-inline-form,
+    .admin-service-type-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 767.98px) {
+    .navbar-custom,
+    .container,
+    main.page-container,
+    .home-content,
+    .footer-inner { width: 94%; }
+    main.page-container { padding: 30px 12px 56px; }
+    .home-content { padding: 38px 0 58px; }
+    .executor-order-card { padding: 18px; }
+    .executor-order-heading,
+    .executor-order-step-heading,
+    .application-title-row,
+    .application-step-heading,
+    .application-list-card-head { align-items: flex-start; }
+    .executor-order-heading,
+    .application-title-row { flex-wrap: wrap; }
+    .executor-order-status,
+    .application-title-status { margin-left: 0; }
+    .application-edit-button,
+    .application-details-button { min-height: 34px; padding: 6px 12px; }
+    .executor-public-page .section-block { margin-top: 34px; }
+    .admin-category-create,
+    .admin-category-card { padding: 17px; }
+    .admin-category-create-form,
+    .admin-category-edit-form,
+    .admin-inline-form,
+    .admin-service-type-form,
+    .admin-add-form { grid-template-columns: minmax(0, 1fr); }
+    .admin-category-create-form .admin-form-submit,
+    .admin-category-edit-form .admin-form-submit { grid-column: auto; }
+    .admin-form-submit .btn { width: 100%; }
+    .admin-active-switch { min-height: 34px; }
+    .footer-inner { grid-template-columns: 1fr; justify-items: start; gap: 7px; padding: 18px 20px; border-radius: 20px 20px 0 0; }
+    .footer-inner > :last-child { justify-self: start; }
+}
+@media (max-width: 480px) {
+    .application-list-card-head { flex-wrap: wrap; }
+    .application-list-card .application-list-status { margin-left: 0; }
+    .executor-step-actions,
+    .application-step-actions { gap: 9px; }
+    .executor-step-actions .btn,
+    .application-step-actions .btn { width: 100%; }
+    .executor-step-action-form,
+    .application-step-actions > form { width: 100%; }
+}
+
+/* Точная вертикальная линия для элементов в строках статусов и действий. */
+.application-list-card-head > .badge { max-width: min(100%, 66%); overflow-wrap: anywhere; white-space: normal; }
+.executor-step-action-form { display: grid; grid-template-rows: minmax(32px, auto) auto; align-content: start; }
+.executor-step-action-form .confirm-action { min-height: 32px; align-items: center; margin: 0; }
+.executor-step-action-form--simple::before { display: block; min-height: 32px; content: ""; }
+.application-step-actions > form { display: grid; grid-template-rows: minmax(34px, auto) auto; align-content: start; }
+.application-step-actions > form .confirm-action { min-height: 34px; align-items: center; margin: 0; }
+.application-step-actions > form .form-control { align-self: start; }
+.btn .icon-slot.keep-icon-color img,
+.btn:hover .icon-slot.keep-icon-color img { filter: none !important; }
+@media (max-width: 480px) {
+    .executor-order-step-heading,
+    .application-step-heading { flex-wrap: wrap; }
+    .application-step-actions > form { grid-template-rows: auto auto; }
+}
+
+/* ===== ЛОГОТИП PNG — НОВЫЕ РАЗМЕРЫ ===== */
+.brand-mark {
+    display: block;
+    width: auto;
+    height: 68px;
+    max-width: 124px;
+    object-fit: contain;
+    flex: 0 0 auto;
+}
+
+/* Переключение светлой / тёмной картинки */
+.brand-mark-light { display: block; }
+.brand-mark-dark { display: none; }
+html[data-theme="dark"] .brand-mark-light { display: none; }
+html[data-theme="dark"] .brand-mark-dark { display: block; }
+
+/* Ноутбуки 992–1199: компактнее, чтобы меню не сжималось */
+@media (max-width: 1199.98px) and (min-width: 992px) {
+    .brand-mark {
+        height: 54px;
+        max-width: 100px;
+    }
+}
+
+/* Планшеты ≤991 */
+@media (max-width: 991.98px) {
+    .brand-mark {
+        height: 58px;
+        max-width: 108px;
+    }
+}
+
+/* Телефоны ≤767 */
+@media (max-width: 767.98px) {
+    .brand-mark {
+        height: 52px;
+        max-width: 96px;
+    }
+}

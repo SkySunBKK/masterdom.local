@@ -10,9 +10,9 @@
 @forelse($proposals as $proposal)
     @php($application = $proposal->application)
     @php($isWorking = $application->status->name === 'В работе')
-    <div class="simple-card mb-4">
-        <div class="d-flex justify-content-between flex-wrap gap-2">
-            <div>
+    <div class="simple-card mb-4 executor-order-card">
+        <div class="executor-order-heading">
+            <div class="executor-order-heading-main">
                 <h2 class="h4">{{ $application->title }}</h2>
                 <p class="small text-muted mb-0">
                     {{ $application->city }} · Заказчик: {{ $application->customer->surname }} {{ $application->customer->name }}
@@ -20,7 +20,7 @@
                 </p>
                 <p class="small text-muted">Адрес выполнения работ: {{ $application->address }}</p>
             </div>
-            <x-status-badge :status="$application->status->name" />
+            <x-status-badge :status="$application->status->name" class="executor-order-status" />
         </div>
         <p class="mt-2">{{ $application->description }}</p>
         <p class="fw-semibold">Согласованная стоимость: {{ number_format($proposal->total_cost, 2, ',', ' ') }} ₽ · Срок: {{ $proposal->estimated_duration }}</p>
@@ -28,9 +28,9 @@
         <h3 class="h5 mt-4">Этапы работ</h3>
         @forelse($application->steps as $step)
             <div class="step-item">
-                <div class="d-flex justify-content-between flex-wrap gap-2">
+                <div class="executor-step-heading">
                     <strong>{{ $step->title }}</strong>
-                    <x-status-badge :status="$step->stage->name" />
+                    <x-status-badge :status="$step->stage->name" class="executor-step-status" />
                 </div>
                 <p class="small text-secondary mb-1">{{ $step->description }}</p>
                 <p class="small text-muted">
@@ -52,14 +52,15 @@
                 @endif
 
                 @if($isWorking)
+                    <div class="executor-step-actions">
                     @if(in_array($step->stage->name, ['Запланирован', 'На доработке'], true))
-                        <form method="post" action="{{ route('steps.start', $step) }}" class="d-inline">
+                        <form method="post" action="{{ route('steps.start', $step) }}" class="executor-step-action-form executor-step-action-form--simple">
                             @csrf
                             <button class="btn btn-sm btn-outline-primary"><x-icon name="arrow-right" />Начать этап</button>
                         </form>
                     @endif
                     @if(in_array($step->stage->name, ['Запланирован', 'В работе', 'На доработке'], true))
-                        <form method="post" action="{{ route('steps.submit', $step) }}" class="d-inline">
+                        <form method="post" action="{{ route('steps.submit', $step) }}" class="executor-step-action-form">
                             @csrf
                             <x-confirm-action id="confirm-step-submit-{{ $step->id }}" label="Подтверждаю отправку этапа на проверку" />
                             <button class="btn btn-sm btn-success"><x-icon name="check" />Отправить на проверку</button>
@@ -91,6 +92,7 @@
                             </form>
                         </details>
                     @endif
+                    </div>
                 @endif
             </div>
         @empty

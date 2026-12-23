@@ -2,8 +2,16 @@
     <nav class="navbar navbar-expand-lg navbar-custom" aria-label="Основная навигация">
         <div class="navbar-inner">
             <a class="navbar-brand" href="{{ route('index') }}" aria-label="МастерДом — главная">
-                <img class="brand-mark brand-mark-light" src="{{ asset('images/icons/brand-mark.svg') }}" alt="">
-                <img class="brand-mark brand-mark-dark" src="{{ asset('images/icons/brand-mark-dark.svg') }}" alt="">
+                <img class="brand-mark brand-mark-light"
+                     src="{{ asset('images/icons/brand-mark.png') }}"
+                     alt="МастерДом"
+                     loading="eager"
+                     decoding="async">
+                <img class="brand-mark brand-mark-dark"
+                     src="{{ asset('images/icons/brand-mark-dark.png') }}"
+                     alt="МастерДом"
+                     loading="eager"
+                     decoding="async">
             </a>
 
             <div class="navbar-collapse navbar-collapse-static">
@@ -23,7 +31,7 @@
                             <a class="nav-link nav-link-notifications {{ request()->routeIs('notifications.*') ? 'active' : '' }}" href="{{ route('notifications.index') }}">
                                 Уведомления
                                 @php($unread = Auth::user()->notifications()->where('is_read', false)->count())
-                                @if($unread > 0)<span class="badge text-bg-danger">{{ $unread }}</span>@endif
+                                @if($unread > 0)<span class="badge text-bg-danger notification-count">{{ $unread }}</span>@endif
                             </a>
                         </li>
                     @endauth

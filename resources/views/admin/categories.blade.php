@@ -1,16 +1,202 @@
 @extends('layout.app')
 @section('title', 'Категории услуг — Администратор')
 @section('content')
-<div class="page-heading"><span class="eyebrow">Администрирование</span><h1>Категории и справочник услуг</h1><p class="text-secondary">Неиспользуемые разделы деактивируются, чтобы сохранить историю заказов.</p></div>
-<div class="simple-card mb-4"><h2 class="h5">Добавить категорию</h2><form method="post" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data">@csrf<div class="row g-2"><div class="col-md-4"><input class="form-control" name="name" placeholder="Название категории" required></div><div class="col-md-4"><input class="form-control" name="description" placeholder="Описание"></div><div class="col-md-3"><input class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp"></div><div class="col-md-1"><button class="btn btn-primary w-100" aria-label="Добавить категорию"><x-icon name="plus" /></button></div></div></form></div>
-@forelse($categories as $category)<div class="simple-card mb-4"><div class="d-flex justify-content-between align-items-start flex-wrap gap-2"><div><h2 class="h5">{{ $category->name }} @if(!$category->is_active)<x-status-badge status="Неактивна" />@endif</h2><p class="small text-muted mb-0">{{ $category->description }}</p></div></div>
-<form method="post" action="{{ route('admin.categories.update', $category) }}" enctype="multipart/form-data" class="row g-2 mt-2">@csrf<div class="col-md-3"><input class="form-control form-control-sm" name="name" value="{{ $category->name }}" required></div><div class="col-md-4"><input class="form-control form-control-sm" name="description" value="{{ $category->description }}"></div><div class="col-md-3"><input class="form-control form-control-sm" type="file" name="image" accept=".jpg,.jpeg,.png,.webp"></div><div class="col-md-1 form-check d-flex align-items-center"><input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($category->is_active)><label class="form-check-label small ms-1">Активна</label></div><div class="col-md-1"><button class="btn btn-sm btn-outline-primary w-100"><x-icon name="check" />Сохранить</button></div></form>
-<div class="subcat-management mt-4"><h3 class="h6">Подкатегории</h3>@foreach($category->subcategories as $subcategory)<div class="subcategory-row"><div><strong>{{ $subcategory->name }}</strong> @if(!$subcategory->is_active)<x-status-badge status="Неактивна" />@endif</div><form method="post" action="{{ route('admin.subcategories.update', $subcategory) }}" class="d-flex flex-wrap gap-2">@csrf<input class="form-control form-control-sm" name="name" value="{{ $subcategory->name }}" required><input class="form-control form-control-sm" name="description" value="{{ $subcategory->description }}" placeholder="Описание"><label class="small d-flex align-items-center gap-1"><input type="checkbox" name="is_active" value="1" @checked($subcategory->is_active)> Активна</label><button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button></form><form method="post" action="{{ route('admin.subcategories.destroy', $subcategory) }}">@csrf<button class="btn btn-sm btn-outline-danger">Деактивировать</button></form>
-    <div class="service-types-list">@foreach($subcategory->serviceTypes as $type)<div class="d-flex flex-wrap justify-content-between align-items-center gap-2"><span>{{ $type->name }} @if(!$type->is_active)<x-status-badge status="Неактивна" />@endif</span><div class="d-flex gap-2"><form method="post" action="{{ route('admin.serviceTypes.update', $type) }}" class="d-flex flex-wrap gap-1">@csrf<input class="form-control form-control-sm" name="name" value="{{ $type->name }}" required><input class="form-control form-control-sm" name="description" value="{{ $type->description }}" placeholder="Описание"><label class="small d-flex align-items-center gap-1"><input type="checkbox" name="is_active" value="1" @checked($type->is_active)> Активна</label><button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button></form><form method="post" action="{{ route('admin.serviceTypes.destroy', $type) }}">@csrf<button class="btn btn-sm btn-outline-danger" aria-label="Деактивировать"><x-icon name="close" /></button></form></div></div>@endforeach</div>
-<form method="post" action="{{ route('admin.serviceTypes.store') }}" class="row g-2 mt-2">@csrf<input type="hidden" name="subcategory_id" value="{{ $subcategory->id }}"><div class="col-md-5"><input class="form-control form-control-sm" name="name" placeholder="Новый вид услуги" required></div><div class="col-md-5"><input class="form-control form-control-sm" name="description" placeholder="Описание"></div><div class="col-md-2"><button class="btn btn-sm btn-outline-success w-100">Добавить</button></div></form>
-</div>@endforeach
-<form method="post" action="{{ route('admin.subcategories.store') }}" class="row g-2 mt-3">@csrf<input type="hidden" name="category_id" value="{{ $category->id }}"><div class="col-md-5"><input class="form-control form-control-sm" name="name" placeholder="Новая подкатегория" required></div><div class="col-md-5"><input class="form-control form-control-sm" name="description" placeholder="Описание"></div><div class="col-md-2"><button class="btn btn-sm btn-outline-success w-100">Добавить</button></div></form>
-@if($category->is_active)<form method="post" action="{{ route('admin.categories.destroy', $category) }}" class="mt-3">@csrf<x-confirm-action id="confirm-category-{{ $category->id }}" label="Подтверждаю деактивацию категории и её подкатегорий" /><button class="btn btn-sm btn-outline-danger">Деактивировать категорию</button></form>@endif
-</div>@empty<p class="text-muted">Категории не созданы.</p>@endforelse
-<div>{{ $categories->links() }}</div>
+<div class="page-heading">
+    <span class="eyebrow">Администрирование</span>
+    <h1>Категории и справочник услуг</h1>
+    <p class="text-secondary">Неиспользуемые разделы деактивируются, чтобы сохранить историю заказов.</p>
+</div>
+
+<div class="simple-card admin-category-create mb-4">
+    <div class="admin-card-heading">
+        <div>
+            <h2 class="h5 mb-1">Добавить категорию</h2>
+            <p class="small text-muted mb-0">Создайте новый раздел каталога услуг.</p>
+        </div>
+    </div>
+    <form method="post" action="{{ route('admin.categories.store') }}" enctype="multipart/form-data" class="admin-category-create-form">
+        @csrf
+        <div class="admin-form-field">
+            <label class="form-label" for="new-category-name">Название</label>
+            <input id="new-category-name" class="form-control" name="name" placeholder="Например, Ремонт квартир" required>
+        </div>
+        <div class="admin-form-field">
+            <label class="form-label" for="new-category-description">Описание</label>
+            <input id="new-category-description" class="form-control" name="description" placeholder="Краткое описание категории">
+        </div>
+        <div class="admin-form-field">
+            <label class="form-label" for="new-category-image">Изображение</label>
+            <input id="new-category-image" class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+        </div>
+        <div class="admin-form-submit">
+            <button type="submit" class="btn btn-primary"><x-icon name="plus" />Добавить</button>
+        </div>
+    </form>
+</div>
+
+<div class="admin-category-list">
+    @forelse($categories as $category)
+        <section class="simple-card admin-category-card mb-4">
+            <div class="admin-category-heading">
+                <div class="admin-category-title">
+                    <h2 class="h5 mb-1">{{ $category->name }}</h2>
+                    @if(!$category->is_active)
+                        <x-status-badge status="Неактивна" />
+                    @endif
+                </div>
+                @if($category->description)
+                    <p class="small text-muted mb-0">{{ $category->description }}</p>
+                @endif
+            </div>
+
+            <form method="post" action="{{ route('admin.categories.update', $category) }}" enctype="multipart/form-data" class="admin-category-edit-form">
+                @csrf
+                <div class="admin-form-field">
+                    <label class="form-label" for="category-name-{{ $category->id }}">Название</label>
+                    <input id="category-name-{{ $category->id }}" class="form-control form-control-sm" name="name" value="{{ $category->name }}" required>
+                </div>
+                <div class="admin-form-field">
+                    <label class="form-label" for="category-description-{{ $category->id }}">Описание</label>
+                    <input id="category-description-{{ $category->id }}" class="form-control form-control-sm" name="description" value="{{ $category->description }}">
+                </div>
+                <div class="admin-form-field">
+                    <label class="form-label" for="category-image-{{ $category->id }}">Изображение</label>
+                    <input id="category-image-{{ $category->id }}" class="form-control form-control-sm" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
+                </div>
+                <label class="admin-active-switch">
+                    <input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($category->is_active)>
+                    <span>Активна</span>
+                </label>
+                <div class="admin-form-submit">
+                    <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                </div>
+            </form>
+
+            <div class="admin-subcategories">
+                <div class="admin-subsection-heading">
+                    <h3 class="h6 mb-0">Подкатегории</h3>
+                    <span class="small text-muted">{{ $category->subcategories->count() }}</span>
+                </div>
+
+                @foreach($category->subcategories as $subcategory)
+                    <div class="admin-subcategory-card">
+                        <div class="admin-subcategory-heading">
+                            <strong>{{ $subcategory->name }}</strong>
+                            @if(!$subcategory->is_active)
+                                <x-status-badge status="Неактивна" />
+                            @endif
+                        </div>
+
+                        <div class="admin-subcategory-edit-row">
+                            <form method="post" action="{{ route('admin.subcategories.update', $subcategory) }}" class="admin-inline-form">
+                                @csrf
+                                <div class="admin-form-field">
+                                    <label class="form-label" for="subcategory-name-{{ $subcategory->id }}">Название</label>
+                                    <input id="subcategory-name-{{ $subcategory->id }}" class="form-control form-control-sm" name="name" value="{{ $subcategory->name }}" required>
+                                </div>
+                                <div class="admin-form-field">
+                                    <label class="form-label" for="subcategory-description-{{ $subcategory->id }}">Описание</label>
+                                    <input id="subcategory-description-{{ $subcategory->id }}" class="form-control form-control-sm" name="description" value="{{ $subcategory->description }}" placeholder="Описание">
+                                </div>
+                                <label class="admin-active-switch">
+                                    <input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($subcategory->is_active)>
+                                    <span>Активна</span>
+                                </label>
+                                <div class="admin-form-submit">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                                </div>
+                            </form>
+                            <form method="post" action="{{ route('admin.subcategories.destroy', $subcategory) }}" class="admin-deactivate-form">
+                                @csrf
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Деактивировать</button>
+                            </form>
+                        </div>
+
+                        <div class="admin-service-types">
+                            <h4 class="admin-service-types-title">Виды услуг</h4>
+                            @foreach($subcategory->serviceTypes as $type)
+                                <div class="admin-service-type-row">
+                                    <div class="admin-service-type-name">
+                                        <span>{{ $type->name }}</span>
+                                        @if(!$type->is_active)
+                                            <x-status-badge status="Неактивна" />
+                                        @endif
+                                    </div>
+                                    <div class="admin-service-type-controls">
+                                        <form method="post" action="{{ route('admin.serviceTypes.update', $type) }}" class="admin-inline-form admin-service-type-form">
+                                            @csrf
+                                            <div class="admin-form-field">
+                                                <label class="form-label" for="service-type-name-{{ $type->id }}">Название</label>
+                                                <input id="service-type-name-{{ $type->id }}" class="form-control form-control-sm" name="name" value="{{ $type->name }}" required>
+                                            </div>
+                                            <div class="admin-form-field">
+                                                <label class="form-label" for="service-type-description-{{ $type->id }}">Описание</label>
+                                                <input id="service-type-description-{{ $type->id }}" class="form-control form-control-sm" name="description" value="{{ $type->description }}" placeholder="Описание">
+                                            </div>
+                                            <label class="admin-active-switch">
+                                                <input class="form-check-input" type="checkbox" name="is_active" value="1" @checked($type->is_active)>
+                                                <span>Активна</span>
+                                            </label>
+                                            <div class="admin-form-submit">
+                                                <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                                            </div>
+                                        </form>
+                                        <form method="post" action="{{ route('admin.serviceTypes.destroy', $type) }}" class="admin-deactivate-form">
+                                            @csrf
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Деактивировать вид услуги"><x-icon name="close" />Деактивировать</button>
+                                        </form>
+                                    </div>
+                                </div>
+                            @endforeach
+
+                            <form method="post" action="{{ route('admin.serviceTypes.store') }}" class="admin-add-form">
+                                @csrf
+                                <input type="hidden" name="subcategory_id" value="{{ $subcategory->id }}">
+                                <div class="admin-form-field">
+                                    <label class="form-label" for="new-service-type-{{ $subcategory->id }}">Новый вид услуги</label>
+                                    <input id="new-service-type-{{ $subcategory->id }}" class="form-control form-control-sm" name="name" placeholder="Название вида услуги" required>
+                                </div>
+                                <div class="admin-form-field">
+                                    <label class="form-label" for="new-service-description-{{ $subcategory->id }}">Описание</label>
+                                    <input id="new-service-description-{{ $subcategory->id }}" class="form-control form-control-sm" name="description" placeholder="Описание">
+                                </div>
+                                <div class="admin-form-submit">
+                                    <button type="submit" class="btn btn-sm btn-outline-success">Добавить</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                @endforeach
+
+                <form method="post" action="{{ route('admin.subcategories.store') }}" class="admin-add-form admin-add-subcategory">
+                    @csrf
+                    <input type="hidden" name="category_id" value="{{ $category->id }}">
+                    <div class="admin-form-field">
+                        <label class="form-label" for="new-subcategory-{{ $category->id }}">Новая подкатегория</label>
+                        <input id="new-subcategory-{{ $category->id }}" class="form-control form-control-sm" name="name" placeholder="Название подкатегории" required>
+                    </div>
+                    <div class="admin-form-field">
+                        <label class="form-label" for="new-subcategory-description-{{ $category->id }}">Описание</label>
+                        <input id="new-subcategory-description-{{ $category->id }}" class="form-control form-control-sm" name="description" placeholder="Описание">
+                    </div>
+                    <div class="admin-form-submit">
+                        <button type="submit" class="btn btn-sm btn-outline-success">Добавить подкатегорию</button>
+                    </div>
+                </form>
+            </div>
+
+            @if($category->is_active)
+                <form method="post" action="{{ route('admin.categories.destroy', $category) }}" class="admin-category-deactivate">
+                    @csrf
+                    <x-confirm-action id="confirm-category-{{ $category->id }}" label="Подтверждаю деактивацию категории и её подкатегорий" />
+                    <button type="submit" class="btn btn-sm btn-outline-danger">Деактивировать категорию</button>
+                </form>
+            @endif
+        </section>
+    @empty
+        <div class="empty-state">Категории не созданы.</div>
+    @endforelse
+</div>
+
+<div class="mt-4">{{ $categories->links() }}</div>
 @endsection
