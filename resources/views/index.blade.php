@@ -69,15 +69,30 @@
                 <a class="category-card" href="{{ route('services.index', ['category_id' => $category->id]) }}">
                     <div class="category-card-media">
                         @if($category->image_url)
-                            <img class="category-card-image" src="{{ asset($category->image_url) }}" alt="{{ $category->name }}">
+                            <img class="category-card-image"
+                                 src="{{ asset($category->image_url) }}"
+                                 alt="{{ $category->name }}"
+                                 loading="lazy">
                         @else
-                            <x-icon name="service" class="category-card-icon" />
+                            <div class="category-card-placeholder">
+                                <x-icon name="service" class="category-card-icon" />
+                            </div>
                         @endif
                     </div>
+
                     <div class="category-card-content">
-                        <h3>{{ $category->name }}</h3>
+                        <div class="category-card-head">
+                            <h3>{{ $category->name }}</h3>
+                            <span class="category-card-arrow" aria-hidden="true">
+                <x-icon name="arrow-right" />
+            </span>
+                        </div>
+
                         <p>{{ Str::limit($category->description ?: 'Подберите подходящего специалиста для ваших задач.', 72) }}</p>
-                        <span class="category-card-count">{{ $category->completed_count }} завершённых заказов</span>
+
+                        <span class="category-card-count">
+            {{ $category->completed_count }} завершённых заказов
+        </span>
                     </div>
                 </a>
             @empty

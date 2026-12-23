@@ -1484,3 +1484,165 @@ html[data-theme="dark"] .hero-description {
         );
     }
 }
+
+/* ===== КАРТОЧКИ КАТЕГОРИЙ — ОБНОВЛЕНИЕ ===== */
+.home-category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.category-card {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+    border: 1px solid var(--md-line);
+    border-radius: 16px;
+    background: var(--md-card-surface, var(--md-surface));
+    color: var(--md-text);
+    text-decoration: none;
+    transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+
+.category-card:hover {
+    border-color: var(--md-line-strong);
+    color: var(--md-text);
+    transform: translateY(-3px);
+    box-shadow: var(--md-shadow-small);
+}
+
+.category-card-media {
+    position: relative;
+    display: flex;
+    height: 150px;
+    flex: 0 0 150px;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0;
+    background: var(--md-secondary-soft);
+}
+
+.category-card-image {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.category-card-placeholder {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 20% 20%, rgba(49, 91, 76, .10), transparent 55%),
+        linear-gradient(135deg, var(--md-secondary-soft), var(--md-surface-soft));
+}
+
+.category-card-icon {
+    width: 54px;
+    height: 54px;
+    flex: 0 0 54px;
+    color: var(--md-secondary);
+}
+
+.category-card-icon img {
+    filter: var(--md-icon-filter);
+}
+
+.category-card-content {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    padding: 15px 16px 14px;
+}
+
+.category-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+
+.category-card h3 {
+    display: -webkit-box;
+    min-height: 0;
+    margin: 0;
+    overflow: hidden;
+    color: var(--md-heading);
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.3;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* Стрелка в круге: синяя по умолчанию, не только при наведении */
+.category-card-arrow {
+    display: inline-flex;
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--md-primary);
+    border-radius: 50%;
+    background: var(--md-primary);
+    color: var(--md-button-text);
+    transition: background-color .18s ease, border-color .18s ease, color .18s ease;
+}
+
+.category-card-arrow .icon-slot {
+    width: 13px;
+    height: 13px;
+    flex-basis: 13px;
+}
+
+.category-card-arrow .icon-slot img {
+    filter: var(--md-button-icon-filter);
+}
+
+.category-card:hover .category-card-arrow {
+    border-color: var(--md-primary-hover);
+    background: var(--md-primary-hover);
+}
+
+.category-card p {
+    display: -webkit-box;
+    min-height: 0;
+    margin: 0 0 12px;
+    overflow: hidden;
+    color: var(--md-muted);
+    font-size: 12px;
+    line-height: 1.45;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+}
+
+/* Счётчик заказов — акцентная пилюля */
+.category-card-count {
+    display: inline-flex;
+    width: fit-content;
+    max-width: 100%;
+    margin-top: auto;
+    padding: 5px 11px;
+    border: 1px solid rgba(38, 71, 120, .22);
+    border-radius: 999px;
+    background: rgba(38, 71, 120, .07);
+    color: var(--md-primary);
+    font-size: 11.5px;
+    font-weight: 700;
+    line-height: 1.25;
+}
+
+html[data-theme="dark"] .category-card-count {
+    border-color: rgba(107, 166, 255, .28);
+    background: rgba(107, 166, 255, .12);
+    color: var(--md-primary);
+}
