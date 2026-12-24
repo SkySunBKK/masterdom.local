@@ -59,7 +59,6 @@ class UserController extends Controller
         $user->password = Hash::make($request->password);
         $user->rules_accepted = true;
         $user->role_id = $role->id;
-
         if ($request->role === 'executor') {
             $user->organization_name = $request->organization_name;
             $user->city = $request->city;
@@ -74,14 +73,11 @@ class UserController extends Controller
                 'moderation_status' => 'draft',
             ]);
         }
-
         Auth::login($user);
         $request->session()->regenerate();
-
         if ($request->role === 'executor') {
             return redirect()->route('profile')->with('success', 'Регистрация прошла успешно. Заполните профиль исполнителя и отправьте его на модерацию.');
         }
-
         return redirect()->route('profile')->with('success', 'Регистрация прошла успешно.');
     }
 

@@ -5,22 +5,18 @@
 @section('content')
     <section class="hero-section" aria-labelledby="home-hero-title">
         <div class="hero-panel">
-
             <div class="hero-eyebrow">
                 Ремонт и строительство
             </div>
-
             <h1 class="hero-title" id="home-hero-title">
                 <span>Ремонт и</span>
                 <span class="brand-highlight">строительство</span>
             </h1>
-
             <p class="hero-description">
                 Найдите надёжного специалиста, сравните предложения
                 и спокойно следите за ходом работ — от первой заявки
                 до готового результата.
             </p>
-
             <div class="hero-panel-actions">
                 <a href="#home-service-search"
                    class="btn btn-primary hero-action">
@@ -28,10 +24,8 @@
                     <x-icon name="arrow-circle-right" />
                 </a>
             </div>
-
         </div>
     </section>
-
 <div class="home-search-collapse" id="home-service-search">
     <form action="{{ route('services.index') }}" method="get" class="hero-search" aria-label="Поиск услуг">
         <div class="hero-search-field">
@@ -58,7 +52,6 @@
         <button class="btn btn-primary hero-search-submit" type="submit"><x-icon name="search" />Найти</button>
     </form>
 </div>
-
 <div class="home-content">
     <section class="home-section">
         <div class="section-heading">
@@ -79,12 +72,9 @@
                             </div>
                         @endif
                     </div>
-
                     <div class="category-card-content">
                         <h3>{{ $category->name }}</h3>
-
                         <p>{{ Str::limit($category->description ?: 'Подберите подходящего специалиста для ваших задач.', 72) }}</p>
-
                         <div class="category-card-footer">
         <span class="category-card-count">
             {{ $category->completed_count }} завершённых заказов
@@ -100,10 +90,11 @@
             @endforelse
         </div>
         <div class="section-action">
-            <a href="{{ route('services.index') }}" class="btn btn-primary">Посмотреть услуги <x-icon name="arrow-right" /></a>
+            <a href="{{ route('services.index') }}" class="btn btn-primary">
+                Посмотреть услуги <x-icon name="arrow-right" />
+            </a>
         </div>
     </section>
-
     <section class="home-section">
         <div class="section-heading">
             <h2 class="section-title">Популярные исполнители</h2>
@@ -113,18 +104,13 @@
                 <a class="executor-card" href="{{ route('executors.show', $executor) }}">
                     <div class="executor-card-top">
                         @if($executor->profile?->avatar_url)
-                            <img class="executor-avatar"
-                                 src="{{ asset($executor->profile->avatar_url) }}"
-                                 alt="Фото исполнителя"
-                                 loading="lazy">
+                            <img class="executor-avatar" src="{{ asset($executor->profile->avatar_url) }}" alt="Фото исполнителя" loading="lazy">
                         @else
                             <span class="executor-avatar avatar-placeholder">{{ mb_substr($executor->name, 0, 1) }}</span>
                         @endif
                         <span class="executor-city">{{ $executor->city }}</span>
                     </div>
-
                     <h3>{{ $executor->organization_name ?: trim($executor->surname . ' ' . $executor->name) }}</h3>
-
                     <div class="executor-card-footer">
                         <div class="rating-line">
                             <x-icon name="star-filled" />
@@ -144,7 +130,6 @@
             <a href="{{ route('executors.index') }}" class="btn btn-primary">Все исполнители <x-icon name="arrow-right" /></a>
         </div>
     </section>
-
     <section class="home-section">
         <div class="section-heading">
             <h2 class="section-title">Последние заявки</h2>
@@ -168,7 +153,6 @@
             @endforelse
         </div>
     </section>
-
     <section class="home-section benefits-section">
         <div class="section-heading">
             <h2 class="section-title">Всё важное — в одном месте</h2>
@@ -179,14 +163,13 @@
             <article class="benefit-card"><span class="benefit-number">03</span><h3>Вся история рядом</h3><p>Заявки, предложения, сообщения и уведомления хранятся в личном кабинете.</p></article>
         </div>
     </section>
-
     <section class="home-section how-preview">
         <div class="how-preview-copy">
             <h2 class="section-title">От задачи до готового результата</h2>
             <p>Создайте заявку, выберите мастера, согласуйте стоимость и следите за ходом работ. После завершения оставьте отзыв.</p>
         </div>
         <div class="section-action">
-            <a href="{{ route('how') }}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" /></a>
+            <a href="{{route('how')}}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" /></a>
         </div>
     </section>
 </div>

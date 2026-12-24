@@ -2317,20 +2317,102 @@ html[data-theme="dark"] .footer-inner { background: var(--md-navbar-bg, #1E1E1E)
     .application-step-actions > form { width: 100%; }
 }
 
-/* Точная вертикальная линия для элементов в строках статусов и действий. */
-.application-list-card-head > .badge { max-width: min(100%, 66%); overflow-wrap: anywhere; white-space: normal; }
-.executor-step-action-form { display: grid; grid-template-rows: minmax(32px, auto) auto; align-content: start; }
-.executor-step-action-form .confirm-action { min-height: 32px; align-items: center; margin: 0; }
-.executor-step-action-form--simple::before { display: block; min-height: 32px; content: ""; }
-.application-step-actions > form { display: grid; grid-template-rows: minmax(34px, auto) auto; align-content: start; }
-.application-step-actions > form .confirm-action { min-height: 34px; align-items: center; margin: 0; }
-.application-step-actions > form .form-control { align-self: start; }
-.btn .icon-slot.keep-icon-color img,
-.btn:hover .icon-slot.keep-icon-color img { filter: none !important; }
+/* ==== Формы действий этапа: жёсткое выравнивание по нижнему краю ==== */
+
+/* Ключевой момент: родитель растягивает формы на одну высоту,
+   иначе кнопки никогда не встанут в ряд. */
+.executor-step-actions,
+.application-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;   /* БЫЛО flex-start — это и ломало выравнивание */
+    gap: 12px;
+    margin-top: 10px;
+}
+
+/* Форма: вертикальный flex, кнопка всегда прижата к низу.
+   Так кнопки обеих форм оказываются на одной горизонтали
+   независимо от того, сколько строк занимает подпись подтверждения. */
+.executor-step-action-form,
+.application-step-actions > form {
+    display: flex;           /* БЫЛ grid — заменяем на flex */
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: space-between;
+    min-width: 0;
+    gap: 8px;
+}
+
+.executor-step-action-form .btn,
+.application-step-actions > form .btn {
+    align-self: stretch;
+    min-height: 36px;
+    margin-top: auto;        /* ключ: кнопка уходит в самый низ формы */
+}
+
+/* Блок подтверждения: убираем внешние отступы (было margin: 7px 0),
+   выравниваем содержимое по центру по вертикали. */
+.executor-step-action-form .confirm-action,
+.application-step-actions > form .confirm-action {
+    display: flex;
+    width: 100%;
+    min-height: 0;
+    align-items: center;     /* БЫЛО flex-start */
+    gap: 8px;
+    margin: 0;               /* БЫЛО 7px 0 */
+    padding: 0;
+    color: var(--md-muted);
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.executor-step-action-form .confirm-action .form-check-input,
+.application-step-actions > form .confirm-action .form-check-input {
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+    margin: 0;               /* БЫЛО 1px 0 0 — чекбокс уезжал вниз */
+    align-self: center;      /* чекбокс ровно по центру строки */
+    cursor: pointer;
+}
+
+.executor-step-action-form .confirm-action label,
+.application-step-actions > form .confirm-action label {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: 1.3;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+}
+
+/* Псевдо-спейсер в форме «Начать этап» больше не нужен —
+   кнопка и так внизу благодаря margin-top: auto. */
+.executor-step-action-form--simple::before {
+    display: none;
+}
+
+/* Форма «Начать этап» без confirm-блока: одна кнопка → прижимаем вниз. */
+.executor-step-action-form--simple {
+    justify-content: flex-end;
+}
+
+/* Узкий экран: формы идут столбцом, кнопки на всю ширину. */
 @media (max-width: 480px) {
-    .executor-order-step-heading,
-    .application-step-heading { flex-wrap: wrap; }
-    .application-step-actions > form { grid-template-rows: auto auto; }
+    .executor-step-actions,
+    .application-step-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    .executor-step-action-form,
+    .application-step-actions > form {
+        width: 100%;
+    }
+    .executor-step-action-form .btn,
+    .application-step-actions > form .btn {
+        width: 100%;
+    }
 }
 
 /* ===== ЛОГОТИП PNG — НОВЫЕ РАЗМЕРЫ ===== */
@@ -2370,5 +2452,251 @@ html[data-theme="dark"] .brand-mark-dark { display: block; }
     .brand-mark {
         height: 52px;
         max-width: 96px;
+    }
+}
+
+/* ============================================================
+   Действия этапа: подтверждение и кнопки в одну ровную линию
+   ============================================================ */
+.executor-step-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.executor-step-action-form {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    width: auto;
+    min-width: 0;
+}
+
+.executor-step-action-form--simple::before {
+    display: none;
+    content: none;
+}
+
+.executor-step-action-form .confirm-action,
+.executor-step-action-form .form-check {
+    display: inline-flex;
+    width: auto;
+    max-width: 100%;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    font-size: 11px;
+    line-height: 1.3;
+}
+
+.executor-step-action-form .confirm-action .form-check-input,
+.executor-step-action-form .form-check .form-check-input {
+    margin: 0;
+    width: 15px;
+    height: 15px;
+    flex: 0 0 15px;
+}
+
+.executor-step-action-form .confirm-action label,
+.executor-step-action-form .form-check .form-check-label {
+    margin: 0;
+    white-space: nowrap;
+}
+
+.executor-step-action-form .btn {
+    margin: 0;
+    min-height: 35px;
+}
+
+.executor-step-actions details {
+    flex: 1 1 100%;
+    margin-top: 4px;
+}
+
+@media (max-width: 767.98px) {
+    .executor-step-action-form {
+        flex-wrap: wrap;
+    }
+    .executor-step-action-form .confirm-action label,
+    .executor-step-action-form .form-check .form-check-label {
+        white-space: normal;
+    }
+}
+/* ============================================================
+   Навбар: бейдж уведомлений не должен наезжать на .nav-actions
+   ============================================================
+   Причина: .navbar-nav имел min-width: 0 и flex-shrink по умолчанию,
+   поэтому при нехватке места сжимался, а содержимое (бейдж уведомлений)
+   вылезало вправо и визуально перекрывало кнопку переключения темы.
+   ============================================================ */
+@media (min-width: 992px) {
+    /* 1. Список навигации больше не сжимается — контент не вылезает
+          за его границы на соседний блок .nav-actions. */
+    .navbar-custom .navbar-nav {
+        flex: 0 0 auto;
+        min-width: auto;
+    }
+
+    /* 2. Бейдж — абсолютом в правом верхнем углу ссылки,
+          чтобы не увеличивать её ширину. */
+    .navbar-custom .nav-link-notifications {
+        position: relative;
+        padding-right: 20px;
+    }
+
+    .navbar-custom .nav-link-notifications .notification-count {
+        position: absolute;
+        top: 3px;
+        right: 2px;
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        margin: 0;
+        font-size: 9px;
+        line-height: 16px;
+        border-radius: 999px;
+    }
+}/* ============================================================
+   Бейдж уведомлений: выше и правее, с зазором до переключателя темы
+   ============================================================ */
+@media (min-width: 992px) {
+    .navbar-custom .nav-link-notifications {
+        position: relative;
+        padding-right: 14px;   /* компактнее слева от бейджа */
+    }
+
+    .navbar-custom .nav-link-notifications .notification-count {
+        position: absolute;
+        top: -4px;             /* было 3px — подняли выше */
+        right: -6px;           /* было 2px — сдвинули правее */
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        margin: 0;
+        font-size: 9px;
+        line-height: 16px;
+        border-radius: 999px;
+        box-shadow: 0 0 0 2px var(--md-navbar-bg, var(--md-surface)); /* аккуратный зазор от текста/иконки */
+    }
+
+    /* Чуть отодвигаем блок действий от навигации, чтобы бейдж не прилипал к «солнцу» */
+    .navbar-custom .nav-actions {
+        margin-left: 8px;
+    }
+}
+/* ============================================================
+   ФИНАЛ: навбар без вылезающей кнопки «Выйти» + аккуратный бейдж
+   ============================================================ */
+@media (min-width: 992px) {
+    /* Убираем добавленный ранее margin-left, который выталкивал «Выйти» */
+    .navbar-custom .nav-actions {
+        margin-left: 0;
+        gap: 10px;
+        flex-wrap: nowrap;
+    }
+
+    /* Уменьшаем внутренние отступы шапки — появляется запас внутри белой плашки */
+    .navbar-inner {
+        gap: 12px;
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    /* Навигация не сжимается и не залезает на действия */
+    .navbar-custom .navbar-nav {
+        flex: 0 0 auto;
+        min-width: auto;
+        gap: 2px;
+    }
+
+    /* Компактнее ссылки: экономим ширину */
+    .navbar-custom .nav-link {
+        padding-left: 7px;
+        padding-right: 7px;
+    }
+
+    /* Кнопки в шапке чуть уже */
+    .navbar-custom .nav-actions .btn {
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+    /* «Уведомления»: бейдж абсолютный, ширину ссылки не увеличивает */
+    .navbar-custom .nav-link-notifications {
+        position: relative;
+        padding-right: 7px; /* как у всех ссылок */
+    }
+
+    .navbar-custom .nav-link-notifications .notification-count {
+        position: absolute;
+        top: -4px;          /* чуть выше */
+        right: -5px;        /* чуть правее, но с зазором до иконки темы */
+        min-width: 16px;
+        height: 16px;
+        padding: 0 4px;
+        margin: 0;
+        font-size: 9px;
+        line-height: 16px;
+        border-radius: 999px;
+        box-shadow: 0 0 0 2px var(--md-navbar-bg, var(--md-surface));
+    }
+}
+
+/* Плотнее для ноутбуков 992–1199 */
+@media (max-width: 1199.98px) and (min-width: 992px) {
+    .navbar-inner {
+        gap: 8px;
+        padding-left: 14px;
+        padding-right: 14px;
+    }
+    .navbar-custom .nav-link {
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 12px;
+    }
+    .navbar-custom .nav-link-notifications {
+        padding-right: 6px;
+    }
+    .navbar-custom .nav-actions {
+        gap: 7px;
+    }
+    .navbar-custom .nav-actions .btn {
+        padding-left: 12px;
+        padding-right: 12px;
+        font-size: 12px;
+    }
+}
+
+/* На 1200–1399 экран белая плашка всего 82%, поэтому ещё компактнее */
+@media (min-width: 1200px) and (max-width: 1399.98px) {
+    .navbar-inner {
+        gap: 10px;
+        padding-left: 16px;
+        padding-right: 16px;
+    }
+    .navbar-custom .nav-link {
+        padding-left: 6px;
+        padding-right: 6px;
+        font-size: 13px;
+    }
+    .navbar-custom .nav-link-notifications {
+        padding-right: 6px;
+    }
+    .navbar-custom .nav-actions {
+        gap: 8px;
+    }
+    .navbar-custom .nav-actions .btn {
+        padding-left: 13px;
+        padding-right: 13px;
+        font-size: 12.5px;
+    }
+    .brand-mark {
+        height: 58px;
+        max-width: 106px;
     }
 }
