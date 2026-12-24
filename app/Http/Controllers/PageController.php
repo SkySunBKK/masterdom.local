@@ -17,16 +17,8 @@ class PageController extends Controller
 {
     public function index(Request $request)
     {
-        $categories = Category::where('is_active', true)
-            ->withCount(['applications as completed_count' => function ($query) {
-                $query->whereHas('status', fn ($status) => $status->where('name', 'Завершена'));
-            }])
-            ->orderByDesc('completed_count')
-            ->limit(4)
-            ->get();
-
+        $categories = Category::where('is_active', true)->withCount(['applications as completed_count' => function ($query) {$query->whereHas('status', fn ($status) => $status->where('name', 'Завершена'));}])->orderByDesc('completed_count')->limit(4)->get();
         $searchCategories = Category::where('is_active', true)->orderBy('name')->get();
-
         $executors = User::whereHas('role', fn ($query) => $query->where('name', 'executor'))
             ->where('is_blocked', false)
             ->whereHas('profile', fn ($query) => $query->where('moderation_status', 'approved'))
@@ -53,7 +45,7 @@ class PageController extends Controller
             ->limit(5)
             ->get();
 
-        return view('index', compact('categories', 'searchCategories', 'executors', 'applications'));
+        return view('index', ['categories' => $categories, 'searchCategories' => $searchCategories, 'executors' => $executors, 'applications' => $applications]);
     }
 
     public function auth()
@@ -64,7 +56,7 @@ class PageController extends Controller
     public function registration()
     {
         $categories = Category::where('is_active', true)->orderBy('name')->get();
-        return view('registration', compact('categories'));
+        return view('registration', ['categories' => $categories]);
     }
 
     public function toggleTheme(Request $request)
@@ -142,14 +134,18 @@ class PageController extends Controller
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $subcategories = Subcategory::where('is_active', true)->whereHas('category', fn ($query) => $query->where('is_active', true))->orderBy('name')->get();
 
-        return view('services.index', compact('serviceTypes', 'categories', 'subcategories'));
+        return view('services.index', ['serviceTypes' => $serviceTypes, 'categories' => $categories, 'subcategories' => $subcategories]);
     }
 
     public function serviceShow(ServiceType $serviceType)
     {
-        abort_unless($serviceType->is_active, 404);
+        if (!($serviceType->is_active)) {
+            abort(404);
+        }
         $serviceType->load('subcategory.category');
-        abort_unless($serviceType->subcategory?->is_active && $serviceType->subcategory?->category?->is_active, 404);
+        if (!($serviceType->subcategory?->is_active && $serviceType->subcategory?->category?->is_active)) {
+            abort(404);
+        }
         $services = Service::with(['executor.profile'])
             ->where('service_type_id', $serviceType->id)
             ->where('is_active', true)
@@ -157,7 +153,7 @@ class PageController extends Controller
             ->whereHas('executor', fn ($query) => $query->where('is_blocked', false)->whereHas('profile', fn ($profile) => $profile->where('moderation_status', 'approved')))
             ->paginate(12);
 
-        return view('services.show', compact('serviceType', 'services'));
+        return view('services.show', ['serviceType' => $serviceType, 'services' => $services]);
     }
 
     public function executors(Request $request)
@@ -212,13 +208,17 @@ class PageController extends Controller
             ->paginate(12)->withQueryString();
         $categories = Category::where('is_active', true)->orderBy('name')->get();
 
-        return view('executors.index', compact('executors', 'categories'));
+        return view('executors.index', ['executors' => $executors, 'categories' => $categories]);
     }
 
     public function executorShow(User $executor)
     {
-        abort_unless($executor->role?->name === 'executor' && !$executor->is_blocked, 404);
-        abort_unless($executor->profile?->moderation_status === 'approved', 404);
+        if ($executor->role?->name !== 'executor' && !$executor->is_blocked) {
+            abort(404);
+        }
+        if ($executor->profile?->moderation_status !== 'approved') {
+            abort(404);
+        }
 
         $executor->load(['profile.portfolio', 'services.serviceType.subcategory.category']);
         $reviews = $executor->reviewsReceived()->where('is_hidden', false)->with('customer')->latest('published_at')->paginate(10);
@@ -226,7 +226,7 @@ class PageController extends Controller
         $completedOrders = $executor->proposals()->where('status', 'Принято')
             ->whereHas('application.status', fn ($query) => $query->where('name', 'Завершена'))->count();
 
-        return view('executors.show', compact('executor', 'reviews', 'rating', 'completedOrders'));
+        return view('executors.show', ['executor' => $executor, 'reviews' => $reviews, 'rating' => $rating, 'completedOrders' => $completedOrders]);
     }
 
     public function howItWorks()

@@ -21,7 +21,8 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary"><x-icon name="search" />Показать</button>
+            <button class="btn btn-primary">
+<x-icon name="search" />Показать</button>
         </div>
     </div>
 </form>
@@ -90,15 +91,19 @@
                         <x-confirm-action id="confirm-executor-{{ $profile->id }}" label="Подтверждаю выбранное решение по профилю исполнителя" />
                     </div>
                     <div class="col-md-2">
-                        <button class="btn btn-primary w-100"><x-icon name="check" />Сохранить</button>
+                        <button class="btn btn-primary w-100">
+<x-icon name="check" />Сохранить</button>
                     </div>
                 </form>
 
-                <a class="small text-link d-inline-block mt-2" href="{{ route('admin.users.show', $profile->user) }}">Подробная информация о пользователе <x-icon name="arrow-right" class="icon-after" /></a>
+                <a class="small text-link d-inline-block mt-2" href="{{ route('admin.users.show', $profile->user) }}">Подробная информация о пользователе <x-icon name="arrow-right" class="icon-after" />
+</a>
             </div>
         </div>
     @empty
-        <div class="col-12"><div class="empty-state">Профили не найдены.</div></div>
+        <div class="col-12">
+<div class="empty-state">Профили не найдены.</div>
+</div>
     @endforelse
 </div>
 <div class="mt-4">{{ $profiles->links() }}</div>

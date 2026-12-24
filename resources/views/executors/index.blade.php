@@ -40,7 +40,8 @@
             <input class="form-control" name="price_max" type="number" min="0" value="{{ request('price_max') }}">
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary w-100" type="submit"><x-icon name="search" />Найти</button>
+            <button class="btn btn-primary w-100" type="submit">
+<x-icon name="search" />Найти</button>
         </div>
     </div>
 </form>
@@ -72,7 +73,9 @@
             </article>
         </div>
     @empty
-        <div class="col-12"><div class="empty-state">Исполнители не найдены.</div></div>
+        <div class="col-12">
+<div class="empty-state">Исполнители не найдены.</div>
+</div>
     @endforelse
 </div>
 <div class="mt-4">{{ $executors->links() }}</div>

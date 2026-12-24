@@ -20,7 +20,8 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary w-100"><x-icon name="search" />Показать</button>
+            <button class="btn btn-primary w-100">
+<x-icon name="search" />Показать</button>
         </div>
     </div>
 </form>
@@ -58,7 +59,8 @@
                             <x-status-badge :status="$status->name" />
                             <strong>{{ $status->applications_count }}</strong>
                         </div>
-                        <progress max="{{ $maxStatusCount }}" value="{{ $status->applications_count }}"></progress>
+                        <progress max="{{ $maxStatusCount }}" value="{{ $status->applications_count }}">
+</progress>
                     </div>
                 @empty
                     <p class="text-muted">Данных пока недостаточно.</p>
@@ -78,7 +80,8 @@
                             <strong>{{ $category->name }}</strong>
                             <span>{{ $category->completed_count }}</span>
                         </div>
-                        <progress max="{{ $maxCount }}" value="{{ $category->completed_count }}"></progress>
+                        <progress max="{{ $maxCount }}" value="{{ $category->completed_count }}">
+</progress>
                     </div>
                 @empty
                     <p class="text-muted">Данных пока недостаточно.</p>

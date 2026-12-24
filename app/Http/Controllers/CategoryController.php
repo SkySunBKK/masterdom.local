@@ -16,7 +16,7 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::with(['subcategories.serviceTypes'])->orderBy('name')->paginate(20);
-        return view('admin.categories', compact('categories'));
+        return view('admin.categories', ['categories' => $categories]);
     }
 
     public function store(Request $request)
@@ -121,7 +121,9 @@ class CategoryController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
         ]);
         $subcategory = Subcategory::where('is_active', true)->findOrFail($request->subcategory_id);
-        abort_unless($subcategory->category?->is_active, 422);
+        if (!($subcategory->category?->is_active)) {
+            abort(422);
+        }
 
         ServiceType::create([
             'subcategory_id' => $subcategory->id,

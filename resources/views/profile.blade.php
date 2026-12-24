@@ -86,9 +86,11 @@
                     @endif
 
                     <div class="col-12 d-flex flex-wrap gap-2">
-                        <button class="btn btn-primary" name="action" value="save"><x-icon name="check" />Сохранить</button>
+                        <button class="btn btn-primary" name="action" value="save">
+<x-icon name="check" />Сохранить</button>
                         @if($user->isExecutor() && in_array($profile->moderation_status, ['draft', 'rejected'], true))
-                            <button class="btn btn-outline-primary" name="action" value="submit"><x-icon name="check" />Сохранить и отправить на модерацию</button>
+                            <button class="btn btn-outline-primary" name="action" value="submit">
+<x-icon name="check" />Сохранить и отправить на модерацию</button>
                         @endif
                     </div>
                 </div>
@@ -111,7 +113,8 @@
                     <label class="form-label">Повторите новый пароль</label>
                     <input type="password" class="form-control" name="password_confirmation" required>
                 </div>
-                <button class="btn btn-outline-primary"><x-icon name="edit" />Изменить пароль</button>
+                <button class="btn btn-outline-primary">
+<x-icon name="edit" />Изменить пароль</button>
             </form>
         </div>
     </div>
@@ -146,7 +149,8 @@
                     @if(!$notification->is_read)
                         <form method="post" action="{{ route('notifications.read', $notification) }}">
                             @csrf
-                            <button class="btn btn-sm btn-outline-primary notification-read-button"><x-icon name="check" />Отметить прочитанным</button>
+                            <button class="btn btn-sm btn-outline-primary notification-read-button">
+<x-icon name="check" />Отметить прочитанным</button>
                         </form>
                     @endif
                 </div>
@@ -170,7 +174,8 @@
                                 <form method="post" action="{{ route('profile.portfolio.delete', $item) }}" class="p-2">
                                     @csrf
                                     <x-confirm-action id="confirm-portfolio-{{ $item->id }}" label="Подтверждаю удаление фотографии" />
-                                    <button class="btn btn-sm btn-outline-danger w-100"><x-icon name="delete" />Удалить</button>
+                                    <button class="btn btn-sm btn-outline-danger w-100">
+<x-icon name="delete" />Удалить</button>
                                 </form>
                             </div>
                         </div>
@@ -188,7 +193,8 @@
                         <label class="form-label">Описание</label>
                         <input class="form-control" name="description" maxlength="500">
                     </div>
-                    <button class="btn btn-outline-primary btn-sm portfolio-add-button"><x-icon name="upload" />Добавить в портфолио</button>
+                    <button class="btn btn-outline-primary btn-sm portfolio-add-button">
+<x-icon name="upload" />Добавить в портфолио</button>
                 </form>
             </div>
         @endif
@@ -233,7 +239,8 @@
                                 <div class="mb-2">
                                     <input class="form-control form-control-sm" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
                                 </div>
-                                <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                                <button class="btn btn-sm btn-outline-primary">
+<x-icon name="check" />Сохранить</button>
                             </form>
                         </details>
                         <form method="post" action="{{ route('executor.services.delete', $service) }}">
@@ -284,10 +291,12 @@
                     </div>
                     <div class="col-12">
                         <label class="form-label">Описание</label>
-                        <textarea class="form-control" name="description" rows="3" required></textarea>
+                        <textarea class="form-control" name="description" rows="3" required>
+</textarea>
                     </div>
                     <div class="col-12">
-                        <button class="btn btn-primary"><x-icon name="plus" />Добавить услугу</button>
+                        <button class="btn btn-primary">
+<x-icon name="plus" />Добавить услугу</button>
                     </div>
                 </div>
             </form>

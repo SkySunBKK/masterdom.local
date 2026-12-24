@@ -10,12 +10,14 @@ class NotificationController extends Controller
     public function index()
     {
         $notifications = Auth::user()->notifications()->paginate(20);
-        return view('notifications.index', compact('notifications'));
+        return view('notifications.index', ['notifications' => $notifications]);
     }
 
     public function read(Notification $notification)
     {
-        abort_unless($notification->user_id === Auth::id(), 403);
+        if (!($notification->user_id === Auth::id())) {
+            abort(403);
+        }
         $notification->is_read = true;
         $notification->save();
         return back();

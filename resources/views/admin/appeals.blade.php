@@ -16,20 +16,28 @@
                     <th>Пользователь</th>
                     <th>Статус</th>
                     <th>Дата</th>
-                    <th></th>
+                    <th>
+</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($petitions as $petition)
                     <tr>
                         <td>{{ $petition->subject }}</td>
-                        <td>{{ $petition->user->login }}<div class="small text-muted">{{ $petition->sender_email }}</div></td>
-                        <td><x-status-badge :status="$petition->status" /></td>
+                        <td>{{ $petition->user->login }}<div class="small text-muted">{{ $petition->sender_email }}</div>
+</td>
+                        <td>
+<x-status-badge :status="$petition->status" />
+</td>
                         <td>{{ $petition->created_at->format('d.m.Y') }}</td>
-                        <td><a class="btn btn-sm btn-outline-primary" href="{{ route('admin.appeals.show', $petition) }}">Открыть</a></td>
+                        <td>
+<a class="btn btn-sm btn-outline-primary" href="{{ route('admin.appeals.show', $petition) }}">Открыть</a>
+</td>
                     </tr>
                 @empty
-                    <tr><td colspan="5" class="text-muted">Обращений нет.</td></tr>
+                    <tr>
+<td colspan="5" class="text-muted">Обращений нет.</td>
+</tr>
                 @endforelse
             </tbody>
         </table>
@@ -52,7 +60,8 @@
             <tbody>
                 @forelse($contactMessages as $message)
                     <tr>
-                        <td>{{ $message->sender_name }}<div class="small text-muted">{{ $message->sender_email }}</div></td>
+                        <td>{{ $message->sender_name }}<div class="small text-muted">{{ $message->sender_email }}</div>
+</td>
                         <td>
                             <strong>{{ $message->subject }}</strong>
                             <details class="small">
@@ -78,7 +87,9 @@
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="4" class="text-muted">Сообщений нет.</td></tr>
+                    <tr>
+<td colspan="4" class="text-muted">Сообщений нет.</td>
+</tr>
                 @endforelse
             </tbody>
         </table>

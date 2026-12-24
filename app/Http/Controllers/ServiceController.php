@@ -26,7 +26,7 @@ class ServiceController extends Controller
             'image.max' => 'Размер файла не более 5 МБ',
         ]);
 
-        $serviceType = ServiceType::where('is_active', true)->whereHas('subcategory', fn ($query) => $query->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)))->findOrFail($request->service_type_id);
+        $serviceType = ServiceType::where('is_active', true)->whereHas('subcategory', function ($query) {$query->where('is_active', true)->whereHas('category', function ($category) {$category->where('is_active', true);});})->findOrFail($request->service_type_id);
         $profile = Auth::user()->profile;
         $status = $profile?->moderation_status === 'approved' ? 'approved' : 'pending';
 
@@ -47,7 +47,9 @@ class ServiceController extends Controller
 
     public function update(Request $request, Service $service)
     {
-        abort_unless($service->executor_id === Auth::id(), 403);
+        if ($service->executor_id !== Auth::id()) {
+            abort(403);
+        }
 
         $request->validate([
             'service_type_id' => ['required', 'exists:service_types,id'],
@@ -57,9 +59,17 @@ class ServiceController extends Controller
             'image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ]);
 
-        $serviceType = ServiceType::where('is_active', true)->whereHas('subcategory', fn ($query) => $query->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)))->findOrFail($request->service_type_id);
+        $serviceType = ServiceType::where('is_active', true)
+            ->whereHas('subcategory', function ($query) {
+                $query->where('is_active', true)
+                    ->whereHas('category', function ($category) {
+                        $category->where('is_active', true);
+                    });
+            })->findOrFail($request->service_type_id);
         $duplicate = Service::where('executor_id', Auth::id())->where('service_type_id', $serviceType->id)->where('id', '!=', $service->id)->exists();
-        abort_if($duplicate, 422, 'У вас уже есть предложение по этому виду услуги. Отредактируйте его вместо создания второго.');
+        if ($duplicate) {
+            abort(422, 'У вас уже есть предложение по этому виду услуги. Отредактируйте его вместо создания второго.');
+        }
         $service->service_type_id = $serviceType->id;
         $service->description = $request->description;
         $service->min_price = $request->min_price;
@@ -74,10 +84,16 @@ class ServiceController extends Controller
     public function destroy(Request $request, Service $service)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите изменение статуса услуги.']);
-        abort_unless($service->executor_id === Auth::id(), 403);
+        if ($service->executor_id !== Auth::id()) {
+            abort(403);
+        }
         $service->is_active = !$service->is_active;
         $service->save();
-        return redirect()->route('profile')->with('success', $service->is_active ? 'Предложение услуги восстановлено.' : 'Предложение услуги скрыто. История заказов сохранена.');
+        if ($service->is_active) {
+            return redirect()->route('profile')->with('success', 'Предложение услуги восстановлено.');
+        }
+
+        return redirect()->route('profile')->with('success', 'Предложение услуги скрыто. История заказов сохранена.');
     }
 
     private function saveImage(Request $request, Service $service): void
@@ -85,7 +101,6 @@ class ServiceController extends Controller
         if (!$request->hasFile('image')) {
             return;
         }
-
         File::ensureDirectoryExists(public_path('images/services'));
         $filename = Str::uuid() . '.' . $request->file('image')->extension();
         $request->file('image')->move(public_path('images/services'), $filename);

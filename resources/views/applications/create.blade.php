@@ -2,7 +2,8 @@
 @section('title', 'Создать заявку — МастерДом')
 @section('content')
 <div class="page-heading">
-    <a href="{{ route('applications.index') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
+    <a href="{{ route('applications.index') }}" class="text-link">
+<x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
     <h1 class="mt-3">Новая заявка</h1>
     <p class="text-secondary">Сначала выберите категорию, чтобы показать подходящие подкатегории.</p>
 </div>

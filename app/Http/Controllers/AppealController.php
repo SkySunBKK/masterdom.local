@@ -14,7 +14,7 @@ class AppealController extends Controller
     public function index()
     {
         $petitions = Petition::where('user_id', Auth::id())->latest()->paginate(10);
-        return view('appeals', compact('petitions'));
+        return view('appeals', ['petitions' => $petitions]);
     }
 
     public function store(Request $request)
@@ -29,7 +29,9 @@ class AppealController extends Controller
             $application = Application::findOrFail($request->application_id);
             $ownsApplication = $application->customer_id === Auth::id()
                 || $application->proposals()->where('executor_id', Auth::id())->where('status', 'Принято')->exists();
-            abort_unless($ownsApplication, 403);
+            if (!($ownsApplication)) {
+            abort(403);
+        }
         }
 
         $user = Auth::user();
@@ -61,15 +63,21 @@ class AppealController extends Controller
 
     public function show(Petition $petition)
     {
-        abort_unless($petition->user_id === Auth::id(), 403);
+        if (!($petition->user_id === Auth::id())) {
+            abort(403);
+        }
         $petition->load(['messages.author', 'application']);
-        return view('support.show', compact('petition'));
+        return view('support.show', ['petition' => $petition]);
     }
 
     public function message(Request $request, Petition $petition)
     {
-        abort_unless($petition->user_id === Auth::id(), 403);
-        abort_if($petition->status === 'Закрыто', 403, 'Обращение уже закрыто.');
+        if (!($petition->user_id === Auth::id())) {
+            abort(403);
+        }
+        if ($petition->status === 'Закрыто') {
+            abort(403, 'Обращение уже закрыто.');
+        }
         $request->validate(['message' => ['required', 'string', 'max:5000']], ['required' => 'Введите сообщение.']);
 
         Appeal::create([
@@ -84,7 +92,12 @@ class AppealController extends Controller
 
         $admin = User::whereHas('role', fn ($query) => $query->where('name', 'admin'))->first();
         if ($admin) {
-            $this->notify($admin, 'Новое сообщение в обращении', 'Пользователь ответил в обращении «' . $petition->subject . '».', 'support');
+            $this->notify(
+                $admin,
+                'Новое сообщение в обращении',
+                'Пользователь ответил в обращении «' . $petition->subject . '».',
+                'support'
+            );
         }
 
         return back()->with('success', 'Сообщение отправлено.');

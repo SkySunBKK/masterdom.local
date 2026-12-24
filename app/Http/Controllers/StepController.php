@@ -18,7 +18,9 @@ class StepController extends Controller
     {
         $this->checkExecutor($application);
         $proposal = $this->acceptedProposal($application);
-        abort_unless($proposal, 403);
+        if (!($proposal)) {
+            abort(403);
+        }
 
         $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -28,7 +30,9 @@ class StepController extends Controller
         ], ['required' => 'Заполните обязательное поле']);
 
         $currentCost = $application->steps()->sum('cost');
-        abort_if(($currentCost + (float) $request->cost) > (float) $proposal->total_cost + 0.01, 422, 'Стоимость этапов не может превышать сумму принятого предложения.');
+        if (($currentCost + (float) $request->cost) > (float) $proposal->total_cost + 0.01) {
+            abort(422, 'Стоимость этапов не может превышать сумму принятого предложения.');
+        }
 
         $stage = Stage::firstOrCreate(['name' => 'Запланирован']);
         Step::create([
@@ -41,7 +45,12 @@ class StepController extends Controller
             'updated_at' => now(),
         ]);
 
-        $this->notify($application->customer, 'Добавлен этап работ', 'Исполнитель добавил этап «' . $request->title . '» по вашему заказу.', 'stage');
+        $this->notify(
+            $application->customer,
+            'Добавлен этап работ',
+            'Исполнитель добавил этап «' . $request->title . '» по вашему заказу.',
+            'stage'
+        );
         return back()->with('success', 'Этап добавлен.');
     }
 
@@ -50,8 +59,12 @@ class StepController extends Controller
         $application = $step->application;
         $this->checkExecutor($application);
         $proposal = $this->acceptedProposal($application);
-        abort_unless($proposal, 403);
-        abort_unless(in_array($step->stage?->name, ['Запланирован', 'В работе', 'На доработке'], true), 403);
+        if (!($proposal)) {
+            abort(403);
+        }
+        if (!(($step->stage?->name === 'Запланирован' || $step->stage?->name === 'В работе' || $step->stage?->name === 'На доработке'))) {
+            abort(403);
+        }
 
         $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -63,7 +76,9 @@ class StepController extends Controller
         ]);
 
         $otherCost = $application->steps()->where('id', '!=', $step->id)->sum('cost');
-        abort_if(($otherCost + (float) $request->cost) > (float) $proposal->total_cost + 0.01, 422, 'Стоимость этапов не может превышать сумму принятого предложения.');
+        if (($otherCost + (float) $request->cost) > (float) $proposal->total_cost + 0.01) {
+            abort(422, 'Стоимость этапов не может превышать сумму принятого предложения.');
+        }
 
         $oldDate = optional($step->planned_end_date)->format('Y-m-d');
         $step->title = $request->title;
@@ -75,7 +90,12 @@ class StepController extends Controller
         $step->save();
 
         if ($oldDate !== $step->planned_end_date->format('Y-m-d')) {
-            $this->notify($application->customer, 'Изменён срок этапа', 'Исполнитель изменил плановую дату завершения этапа «' . $step->title . '».', 'stage');
+            $this->notify(
+                $application->customer,
+                'Изменён срок этапа',
+                'Исполнитель изменил плановую дату завершения этапа «' . $step->title . '».',
+                'stage'
+            );
         }
 
         return back()->with('success', 'Этап обновлён.');
@@ -84,12 +104,19 @@ class StepController extends Controller
     public function start(Step $step)
     {
         $this->checkExecutor($step->application);
-        abort_unless(in_array($step->stage?->name, ['Запланирован', 'На доработке'], true), 403);
+        if (!(($step->stage?->name === 'Запланирован' || $step->stage?->name === 'На доработке'))) {
+            abort(403);
+        }
         $step->stage()->associate(Stage::firstOrCreate(['name' => 'В работе']));
         $step->revision_reason = null;
         $step->updated_at = now();
         $step->save();
-        $this->notify($step->application->customer, 'Этап начат', 'Исполнитель приступил к этапу «' . $step->title . '».', 'stage');
+        $this->notify(
+            $step->application->customer,
+            'Этап начат',
+            'Исполнитель приступил к этапу «' . $step->title . '».',
+            'stage'
+        );
         return back()->with('success', 'Этап переведён в работу.');
     }
 
@@ -97,11 +124,17 @@ class StepController extends Controller
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отправку этапа на проверку.']);
         $this->checkExecutor($step->application);
-        abort_unless(in_array($step->stage?->name, ['Запланирован', 'В работе', 'На доработке'], true), 403);
+        if (!(($step->stage?->name === 'Запланирован' || $step->stage?->name === 'В работе' || $step->stage?->name === 'На доработке'))) {
+            abort(403);
+        }
         $step->stage()->associate(Stage::firstOrCreate(['name' => 'На проверке']));
         $step->updated_at = now();
         $step->save();
-        $this->notify($step->application->customer, 'Этап на проверке', 'Этап «' . $step->title . '» отправлен на проверку.');
+        $this->notify(
+            $step->application->customer,
+            'Этап на проверке',
+            'Этап «' . $step->title . '» отправлен на проверку.'
+        );
         return back()->with('success', 'Этап отправлен заказчику на проверку.');
     }
 
@@ -109,8 +142,12 @@ class StepController extends Controller
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выполнение этапа.']);
         $application = $step->application;
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($step->stage?->name === 'На проверке', 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($step->stage?->name !== 'На проверке') {
+            abort(403);
+        }
         $step->stage()->associate(Stage::firstOrCreate(['name' => 'Выполнен']));
         $step->actual_end_date = now()->toDateString();
         $step->revision_reason = null;
@@ -119,7 +156,12 @@ class StepController extends Controller
 
         $proposal = $this->acceptedProposal($application);
         if ($proposal) {
-            $this->notify($proposal->executor, 'Этап подтверждён', 'Заказчик подтвердил выполнение этапа «' . $step->title . '».', 'success');
+            $this->notify(
+                $proposal->executor,
+                'Этап подтверждён',
+                'Заказчик подтвердил выполнение этапа «' . $step->title . '».',
+                'success'
+            );
         }
         return back()->with('success', 'Этап подтверждён.');
     }
@@ -127,8 +169,12 @@ class StepController extends Controller
     public function revision(Request $request, Step $step)
     {
         $application = $step->application;
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($step->stage?->name === 'На проверке', 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($step->stage?->name !== 'На проверке') {
+            abort(403);
+        }
         $request->validate(['revision_reason' => ['required', 'string', 'max:2000']], ['required' => 'Укажите причину доработки.']);
 
         $step->stage()->associate(Stage::firstOrCreate(['name' => 'На доработке']));
@@ -138,7 +184,12 @@ class StepController extends Controller
 
         $proposal = $this->acceptedProposal($application);
         if ($proposal) {
-            $this->notify($proposal->executor, 'Этап возвращён на доработку', 'Этап «' . $step->title . '» необходимо исправить. Причина: ' . $request->revision_reason, 'warning');
+            $this->notify(
+                $proposal->executor,
+                'Этап возвращён на доработку',
+                'Этап «' . $step->title . '» необходимо исправить. Причина: ' . $request->revision_reason,
+                'warning'
+            );
         }
         return back()->with('success', 'Этап возвращён исполнителю на доработку.');
     }
@@ -148,17 +199,30 @@ class StepController extends Controller
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отправку заказа на проверку.']);
         $this->checkExecutor($application);
         $proposal = $this->acceptedProposal($application);
-        abort_unless($proposal, 403);
-        abort_unless($application->steps()->count() > 0, 422, 'Добавьте хотя бы один этап.');
+        if (!($proposal)) {
+            abort(403);
+        }
+        if (!($application->steps()->count() > 0)) {
+            abort(422, 'Добавьте хотя бы один этап.');
+        }
 
         $notCompleted = $application->steps()->whereHas('stage', fn ($query) => $query->where('name', '!=', 'Выполнен'))->exists();
-        abort_if($notCompleted, 422, 'Сначала необходимо получить подтверждение всех этапов от заказчика.');
+        if ($notCompleted) {
+            abort(422, 'Сначала необходимо получить подтверждение всех этапов от заказчика.');
+        }
 
         $sum = (float) $application->steps()->sum('cost');
-        abort_if(abs($sum - (float) $proposal->total_cost) > 0.01, 422, 'Сумма этапов должна точно соответствовать принятому предложению.');
+        if (abs($sum - (float) $proposal->total_cost) > 0.01) {
+            abort(422, 'Сумма этапов должна точно соответствовать принятому предложению.');
+        }
 
         $this->changeApplicationStatus($application, 'На проверке', 'Исполнитель отправил заказ на итоговую проверку.');
-        $this->notify($application->customer, 'Заказ на итоговой проверке', 'Исполнитель завершил все этапы заказа «' . $application->title . '» и ожидает подтверждения.', 'stage');
+        $this->notify(
+            $application->customer,
+            'Заказ на итоговой проверке',
+            'Исполнитель завершил все этапы заказа «' . $application->title . '» и ожидает подтверждения.',
+            'stage'
+        );
 
         return back()->with('success', 'Заказ отправлен на итоговую проверку.');
     }
@@ -166,9 +230,15 @@ class StepController extends Controller
     public function confirmOrder(Request $request, Application $application)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите завершение заказа.']);
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($application->status?->name === 'На проверке', 403);
-        abort_if($application->steps()->count() === 0 || $application->steps()->whereHas('stage', fn ($query) => $query->where('name', '!=', 'Выполнен'))->exists(), 422);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->status?->name !== 'На проверке') {
+            abort(403);
+        }
+        if ($application->steps()->count() === 0 || $application->steps()->whereHas('stage', fn ($query) => $query->where('name', '!=', 'Выполнен'))->exists()) {
+            abort(422);
+        }
 
         DB::transaction(function () use ($application) {
             $this->changeApplicationStatus($application, 'Завершена', 'Заказчик подтвердил завершение работ.');
@@ -176,7 +246,12 @@ class StepController extends Controller
 
         $proposal = $this->acceptedProposal($application);
         if ($proposal) {
-            $this->notify($proposal->executor, 'Заказ завершён', 'Заказчик подтвердил завершение работ по заявке «' . $application->title . '».', 'success');
+            $this->notify(
+                $proposal->executor,
+                'Заказ завершён',
+                'Заказчик подтвердил завершение работ по заявке «' . $application->title . '».',
+                'success'
+            );
         }
 
         return redirect()->route('applications.show', $application)->with('success', 'Заказ завершён. Теперь можно оставить отзыв.');
@@ -184,8 +259,12 @@ class StepController extends Controller
 
     public function returnOrder(Request $request, Application $application)
     {
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($application->status?->name === 'На проверке', 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->status?->name !== 'На проверке') {
+            abort(403);
+        }
         $request->validate(['revision_reason' => ['required', 'string', 'max:2000']], ['required' => 'Укажите причину доработки.']);
 
         $this->changeApplicationStatus($application, 'В работе', 'Заказ возвращён на доработку: ' . $request->revision_reason);
@@ -199,7 +278,12 @@ class StepController extends Controller
 
         $proposal = $this->acceptedProposal($application);
         if ($proposal) {
-            $this->notify($proposal->executor, 'Заказ возвращён на доработку', 'Заказ «' . $application->title . '» возвращён. Причина: ' . $request->revision_reason, 'warning');
+            $this->notify(
+                $proposal->executor,
+                'Заказ возвращён на доработку',
+                'Заказ «' . $application->title . '» возвращён. Причина: ' . $request->revision_reason,
+                'warning'
+            );
         }
 
         return back()->with('success', 'Заказ возвращён на доработку.');
@@ -213,8 +297,12 @@ class StepController extends Controller
     private function checkExecutor(Application $application): void
     {
         $proposal = $this->acceptedProposal($application);
-        abort_unless($proposal && $proposal->executor_id === Auth::id(), 403);
-        abort_unless($application->status?->name === 'В работе', 403);
+        if (!($proposal && $proposal->executor_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->status?->name !== 'В работе') {
+            abort(403);
+        }
     }
 
     private function saveStepPhotos(Request $request, Step $step): void

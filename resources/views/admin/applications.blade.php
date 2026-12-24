@@ -75,7 +75,9 @@
             </div>
         </div>
     @empty
-        <div class="col-12"><div class="empty-state">Заявки не найдены.</div></div>
+        <div class="col-12">
+<div class="empty-state">Заявки не найдены.</div>
+</div>
     @endforelse
 </div>
 <div class="mt-4">{{ $applications->links() }}</div>

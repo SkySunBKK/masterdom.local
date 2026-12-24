@@ -2,7 +2,8 @@
 @section('title', 'Обращение — Администратор')
 @section('content')
 <div class="page-heading">
-    <a class="text-link" href="{{ route('admin.appeals') }}"><x-icon name="arrow-left" class="icon-before" /> К обращениям</a>
+    <a class="text-link" href="{{ route('admin.appeals') }}">
+<x-icon name="arrow-left" class="icon-before" /> К обращениям</a>
     <h1 class="mt-3">{{ $petition->subject }}</h1>
     <x-status-badge :status="$petition->status" size="large" />
     <p class="text-muted mb-0">{{ $petition->sender_name }} · {{ $petition->sender_email }} · {{ $petition->created_at->format('d.m.Y H:i') }}</p>
@@ -31,8 +32,10 @@
         <form method="post" action="{{ route('admin.appeals.reply', $petition) }}" class="mt-4">
             @csrf
             <label class="form-label">Ответ пользователю</label>
-            <textarea class="form-control mb-2" name="message" rows="4" required></textarea>
-            <button class="btn btn-primary"><x-icon name="message" />Отправить ответ</button>
+            <textarea class="form-control mb-2" name="message" rows="4" required>
+</textarea>
+            <button class="btn btn-primary">
+<x-icon name="message" />Отправить ответ</button>
         </form>
     @endif
 

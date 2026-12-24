@@ -20,21 +20,13 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
         $profile = Profile::firstOrCreate(['user_id' => $user->id], ['moderation_status' => 'draft']);
-        $categories = Category::where('is_active', true)
-            ->with(['subcategories' => fn ($query) => $query->where('is_active', true)])
-            ->orderBy('name')
-            ->get();
+        $categories = Category::where('is_active', true)->with(['subcategories' => fn ($query) => $query->where('is_active', true)])->orderBy('name') ->get();
         $portfolio = Portfolio::where('profile_id', $profile->id)->latest('created_at')->get();
         $services = Service::with('serviceType.subcategory.category')->where('executor_id', $user->id)->get();
-        $serviceTypes = ServiceType::where('is_active', true)
-            ->whereHas('subcategory', fn ($query) => $query->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)))
-            ->with('subcategory.category')
-            ->orderBy('name')
-            ->get();
+        $serviceTypes = ServiceType::where('is_active', true)->whereHas('subcategory', fn ($query) => $query->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true)))->with('subcategory.category')->orderBy('name')->get();
         $notifications = $user->notifications()->limit(5)->get();
         $unreadCount = $user->notifications()->where('is_read', false)->count();
-
-        return view('profile', compact('user', 'profile', 'categories', 'portfolio', 'services', 'serviceTypes', 'notifications', 'unreadCount'));
+        return view('profile', ['user' => $user, 'profile' => $profile, 'categories' => $categories, 'portfolio' => $portfolio, 'services' => $services, 'serviceTypes' => $serviceTypes, 'notifications' => $notifications, 'unreadCount' => $unreadCount]);
     }
 
     public function update(Request $request)
@@ -163,7 +155,9 @@ class ProfileController extends Controller
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите удаление фотографии.']);
         $profile = Profile::where('user_id', Auth::id())->first();
-        abort_unless($profile && $portfolio->profile_id === $profile->id, 403);
+        if ($profile && $portfolio->profile_id !== $profile->id) {
+            abort(403);
+        }
 
         if (file_exists(public_path($portfolio->image_url))) {
             unlink(public_path($portfolio->image_url));

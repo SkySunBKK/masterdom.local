@@ -5,7 +5,8 @@
 @php($statusNames = ['draft' => 'Черновик', 'pending' => 'На модерации', 'approved' => 'Одобрен', 'rejected' => 'Отклонён', 'blocked' => 'Заблокирован'])
 
 <div class="page-heading">
-    <a href="{{ route('admin.users') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Все пользователи</a>
+    <a href="{{ route('admin.users') }}" class="text-link">
+<x-icon name="arrow-left" class="icon-before" /> Все пользователи</a>
     <h1 class="mt-3">{{ $user->surname }} {{ $user->name }} {{ $user->patronymic }}</h1>
     <p class="text-secondary mb-0">{{ $user->login }} · {{ $user->email }} · {{ $user->phone }}</p>
 </div>
@@ -15,13 +16,18 @@
         <div class="simple-card">
             <h2 class="h5">Основная информация</h2>
             <div class="row g-2 small mt-2">
-                <div class="col-6"><strong>Роль:</strong> {{ $roleNames[$user->role->name] ?? $user->role->name }}</div>
-                <div class="col-6"><strong>Город:</strong> {{ $user->city ?: '—' }}</div>
-                <div class="col-12"><strong>Организация:</strong> {{ $user->organization_name ?: '—' }}</div>
+                <div class="col-6">
+<strong>Роль:</strong> {{ $roleNames[$user->role->name] ?? $user->role->name }}</div>
+                <div class="col-6">
+<strong>Город:</strong> {{ $user->city ?: '—' }}</div>
+                <div class="col-12">
+<strong>Организация:</strong> {{ $user->organization_name ?: '—' }}</div>
                 @if($user->category)
-                    <div class="col-12"><strong>Основная категория:</strong> {{ $user->category->name }}</div>
+                    <div class="col-12">
+<strong>Основная категория:</strong> {{ $user->category->name }}</div>
                 @endif
-                <div class="col-12"><strong>Дата регистрации:</strong> {{ $user->created_at?->format('d.m.Y H:i') }}</div>
+                <div class="col-12">
+<strong>Дата регистрации:</strong> {{ $user->created_at?->format('d.m.Y H:i') }}</div>
                 <div class="col-12">
                     <strong>Статус:</strong>
                     @if($user->is_blocked)

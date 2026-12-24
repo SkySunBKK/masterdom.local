@@ -1,5 +1,5 @@
 @extends('layout.app')
-@section('title', 'МастерДом — найдите мастера для вашего дома')
+@section('title', 'МастерДом')
 @section('body_class', 'home-page')
 @section('main_class', 'home-main')
 @section('content')
@@ -18,8 +18,7 @@
                 до готового результата.
             </p>
             <div class="hero-panel-actions">
-                <a href="#home-service-search"
-                   class="btn btn-primary hero-action">
+                <a href="#home-service-search" class="btn btn-primary hero-action">
                     Найти исполнителя
                     <x-icon name="arrow-circle-right" />
                 </a>
@@ -49,7 +48,8 @@
             <label for="home-keywords">Уточнение</label>
             <input id="home-keywords" name="keywords" value="{{ request('keywords') }}" placeholder="Что важно учесть">
         </div>
-        <button class="btn btn-primary hero-search-submit" type="submit"><x-icon name="search" />Найти</button>
+        <button class="btn btn-primary hero-search-submit" type="submit">
+<x-icon name="search" />Найти</button>
     </form>
 </div>
 <div class="home-content">
@@ -62,10 +62,7 @@
                 <a class="category-card" href="{{ route('services.index', ['category_id' => $category->id]) }}">
                     <div class="category-card-media">
                         @if($category->image_url)
-                            <img class="category-card-image"
-                                 src="{{ asset($category->image_url) }}"
-                                 alt="{{ $category->name }}"
-                                 loading="lazy">
+                            <img class="category-card-image" src="{{ asset($category->image_url) }}" alt="{{ $category->name }}" loading="lazy">
                         @else
                             <div class="category-card-placeholder">
                                 <x-icon name="service" class="category-card-icon" />
@@ -127,7 +124,8 @@
             @endforelse
         </div>
         <div class="section-action">
-            <a href="{{ route('executors.index') }}" class="btn btn-primary">Все исполнители <x-icon name="arrow-right" /></a>
+            <a href="{{ route('executors.index') }}" class="btn btn-primary">Все исполнители <x-icon name="arrow-right" />
+</a>
         </div>
     </section>
     <section class="home-section">
@@ -158,9 +156,21 @@
             <h2 class="section-title">Всё важное — в одном месте</h2>
         </div>
         <div class="benefit-grid">
-            <article class="benefit-card"><span class="benefit-number">01</span><h3>Выбор без спешки</h3><p>Сравнивайте стоимость, сроки и отзывы нескольких исполнителей до принятия решения.</p></article>
-            <article class="benefit-card"><span class="benefit-number">02</span><h3>Понятные этапы</h3><p>Исполнитель делит работу на этапы, а вы подтверждаете результат каждого.</p></article>
-            <article class="benefit-card"><span class="benefit-number">03</span><h3>Вся история рядом</h3><p>Заявки, предложения, сообщения и уведомления хранятся в личном кабинете.</p></article>
+            <article class="benefit-card">
+<span class="benefit-number">01</span>
+<h3>Выбор без спешки</h3>
+<p>Сравнивайте стоимость, сроки и отзывы нескольких исполнителей до принятия решения.</p>
+</article>
+            <article class="benefit-card">
+<span class="benefit-number">02</span>
+<h3>Понятные этапы</h3>
+<p>Исполнитель делит работу на этапы, а вы подтверждаете результат каждого.</p>
+</article>
+            <article class="benefit-card">
+<span class="benefit-number">03</span>
+<h3>Вся история рядом</h3>
+<p>Заявки, предложения, сообщения и уведомления хранятся в личном кабинете.</p>
+</article>
         </div>
     </section>
     <section class="home-section how-preview">
@@ -169,7 +179,8 @@
             <p>Создайте заявку, выберите мастера, согласуйте стоимость и следите за ходом работ. После завершения оставьте отзыв.</p>
         </div>
         <div class="section-action">
-            <a href="{{route('how')}}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" /></a>
+            <a href="{{route('how')}}" class="btn btn-primary">Как это работает <x-icon name="arrow-right" />
+</a>
         </div>
     </section>
 </div>

@@ -29,7 +29,8 @@
             <input id="new-category-image" class="form-control" type="file" name="image" accept=".jpg,.jpeg,.png,.webp">
         </div>
         <div class="admin-form-submit">
-            <button type="submit" class="btn btn-primary"><x-icon name="plus" />Добавить</button>
+            <button type="submit" class="btn btn-primary">
+<x-icon name="plus" />Добавить</button>
         </div>
     </form>
 </div>
@@ -68,7 +69,8 @@
                     <span>Активна</span>
                 </label>
                 <div class="admin-form-submit">
-                    <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                    <button type="submit" class="btn btn-sm btn-outline-primary">
+<x-icon name="check" />Сохранить</button>
                 </div>
             </form>
 
@@ -103,7 +105,8 @@
                                     <span>Активна</span>
                                 </label>
                                 <div class="admin-form-submit">
-                                    <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+<x-icon name="check" />Сохранить</button>
                                 </div>
                             </form>
                             <form method="post" action="{{ route('admin.subcategories.destroy', $subcategory) }}" class="admin-deactivate-form">
@@ -138,12 +141,14 @@
                                                 <span>Активна</span>
                                             </label>
                                             <div class="admin-form-submit">
-                                                <button type="submit" class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить</button>
+                                                <button type="submit" class="btn btn-sm btn-outline-primary">
+<x-icon name="check" />Сохранить</button>
                                             </div>
                                         </form>
                                         <form method="post" action="{{ route('admin.serviceTypes.destroy', $type) }}" class="admin-deactivate-form">
                                             @csrf
-                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Деактивировать вид услуги"><x-icon name="close" />Деактивировать</button>
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" aria-label="Деактивировать вид услуги">
+<x-icon name="close" />Деактивировать</button>
                                         </form>
                                     </div>
                                 </div>

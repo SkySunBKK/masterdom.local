@@ -2,7 +2,8 @@
 @section('title', $application->title . ' — МастерДом')
 @section('content')
 <div class="page-heading">
-    <a href="{{ route('applications.index') }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
+    <a href="{{ route('applications.index') }}" class="text-link">
+<x-icon name="arrow-left" class="icon-before" /> Мои заявки</a>
     <div class="application-title-row mt-3">
         <div>
             <span class="eyebrow">{{ $application->category->name }} / {{ $application->subcategory->name }}</span>
@@ -23,16 +24,22 @@
             <h2 class="h5">Описание заявки</h2>
             <p>{{ $application->description }}</p>
             <div class="row small g-2">
-                <div class="col-md-6"><strong>Адрес:</strong> {{ $application->address }}</div>
-                <div class="col-md-6"><strong>Сроки:</strong> {{ optional($application->desired_start_date)->format('d.m.Y') }} – {{ optional($application->planned_end_date)->format('d.m.Y') }}</div>
-                <div class="col-md-6"><strong>Бюджет:</strong> {{ number_format($application->budget_min, 0, ',', ' ') }} – {{ number_format($application->budget_max, 0, ',', ' ') }} ₽</div>
-                <div class="col-md-6"><strong>Предложений:</strong> {{ $application->proposals->count() }}</div>
+                <div class="col-md-6">
+<strong>Адрес:</strong> {{ $application->address }}</div>
+                <div class="col-md-6">
+<strong>Сроки:</strong> {{ optional($application->desired_start_date)->format('d.m.Y') }} – {{ optional($application->planned_end_date)->format('d.m.Y') }}</div>
+                <div class="col-md-6">
+<strong>Бюджет:</strong> {{ number_format($application->budget_min, 0, ',', ' ') }} – {{ number_format($application->budget_max, 0, ',', ' ') }} ₽</div>
+                <div class="col-md-6">
+<strong>Предложений:</strong> {{ $application->proposals->count() }}</div>
             </div>
 
             @if($application->photo_urls)
                 <div class="d-flex flex-wrap gap-2 mt-3">
                     @foreach($application->photo_urls as $photo)
-                        <a href="{{ asset($photo) }}" target="_blank"><img class="application-photo" src="{{ asset($photo) }}" alt="Фото объекта"></a>
+                        <a href="{{ asset($photo) }}" target="_blank">
+<img class="application-photo" src="{{ asset($photo) }}" alt="Фото объекта">
+</a>
                     @endforeach
                 </div>
             @endif
@@ -83,7 +90,9 @@
                         @if($step->result_photo_urls)
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 @foreach($step->result_photo_urls as $photo)
-                                    <a target="_blank" href="{{ asset($photo) }}"><img class="application-photo" src="{{ asset($photo) }}" alt="Результат этапа"></a>
+                                    <a target="_blank" href="{{ asset($photo) }}">
+<img class="application-photo" src="{{ asset($photo) }}" alt="Результат этапа">
+</a>
                                 @endforeach
                             </div>
                         @endif
@@ -114,7 +123,8 @@
                     <form method="post" action="{{ route('applications.confirm', $application) }}">
                         @csrf
                         <x-confirm-action id="confirm-order-{{ $application->id }}" label="Подтверждаю завершение заказа" />
-                        <button class="btn btn-success"><x-icon name="check" />Подтвердить завершение</button>
+                        <button class="btn btn-success">
+<x-icon name="check" />Подтвердить завершение</button>
                     </form>
                     <form method="post" action="{{ route('applications.revision', $application) }}" class="revision-form">
                         @csrf
@@ -136,7 +146,8 @@
                         <x-status-badge :status="$proposal->status" />
                     </div>
                     <p class="small text-muted mb-2">{{ $proposal->executor->city }} · {{ optional($proposal->sent_at)->format('d.m.Y H:i') }}</p>
-                    <p class="mb-1"><strong>{{ number_format($proposal->total_cost, 2, ',', ' ') }} ₽</strong> · {{ $proposal->estimated_duration }}</p>
+                    <p class="mb-1">
+<strong>{{ number_format($proposal->total_cost, 2, ',', ' ') }} ₽</strong> · {{ $proposal->estimated_duration }}</p>
                     <p class="small">{{ $proposal->work_description }}</p>
                     @if($proposal->comment)
                         <p class="small text-secondary">Комментарий: {{ $proposal->comment }}</p>
@@ -146,12 +157,14 @@
                             <form method="post" action="{{ route('proposals.accept', $proposal) }}">
                                 @csrf
                                 <x-confirm-action id="confirm-accept-proposal-{{ $proposal->id }}" label="Подтверждаю выбор этого исполнителя" />
-                                <button class="btn btn-sm btn-primary"><x-icon name="check" />Выбрать исполнителя</button>
+                                <button class="btn btn-sm btn-primary">
+<x-icon name="check" />Выбрать исполнителя</button>
                             </form>
                             <form method="post" action="{{ route('proposals.reject', $proposal) }}">
                                 @csrf
                                 <x-confirm-action id="confirm-reject-proposal-{{ $proposal->id }}" label="Подтверждаю отклонение предложения" />
-                                <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Отклонить</button>
+                                <button class="btn btn-sm btn-outline-danger">
+<x-icon name="close" />Отклонить</button>
                             </form>
                         </div>
                     @endif
@@ -194,9 +207,11 @@
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Комментарий</label>
-                        <textarea class="form-control" name="comment" rows="3" required></textarea>
+                        <textarea class="form-control" name="comment" rows="3" required>
+</textarea>
                     </div>
-                    <button class="btn btn-primary"><x-icon name="check" />Опубликовать отзыв</button>
+                    <button class="btn btn-primary">
+<x-icon name="check" />Опубликовать отзыв</button>
                 </form>
             </div>
         @elseif($application->review)

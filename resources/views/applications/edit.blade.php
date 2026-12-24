@@ -2,7 +2,8 @@
 @section('title', 'Редактировать заявку — МастерДом')
 @section('content')
 <div class="page-heading">
-    <a href="{{ route('applications.show', $application) }}" class="text-link"><x-icon name="arrow-left" class="icon-before" /> К заявке</a>
+    <a href="{{ route('applications.show', $application) }}" class="text-link">
+<x-icon name="arrow-left" class="icon-before" /> К заявке</a>
     <h1 class="mt-3">Редактировать заявку</h1>
 </div>
 
@@ -77,7 +78,8 @@
                     @foreach($application->photo_urls as $photo)
                         <label class="text-center">
                             <img class="application-photo" src="{{ asset($photo) }}" alt="Фото">
-                            <span class="d-block small"><input type="checkbox" name="delete_photos[]" value="{{ $photo }}"> Удалить</span>
+                            <span class="d-block small">
+<input type="checkbox" name="delete_photos[]" value="{{ $photo }}"> Удалить</span>
                         </label>
                     @endforeach
                 </div>
@@ -88,7 +90,8 @@
             <input class="form-control" id="photos" type="file" name="photos[]" accept=".jpg,.jpeg,.png,.webp" multiple>
         </div>
         <div class="col-12">
-            <button class="btn btn-primary" type="submit"><x-icon name="check" />Сохранить изменения</button>
+            <button class="btn btn-primary" type="submit">
+<x-icon name="check" />Сохранить изменения</button>
         </div>
     </div>
 </form>

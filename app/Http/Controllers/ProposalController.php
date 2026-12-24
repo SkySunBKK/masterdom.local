@@ -21,17 +21,19 @@ class ProposalController extends Controller
         ], ['required' => 'Заполните обязательное поле', 'total_cost.min' => 'Стоимость должна быть больше нуля']);
 
         $user = Auth::user();
-        abort_unless($user->profile?->moderation_status === 'approved', 403, 'Профиль не прошёл модерацию.');
-        abort_if($application->is_blocked || $application->status?->name !== 'Открыта', 403, 'Эта заявка больше не доступна.');
+        if ($user->profile?->moderation_status !== 'approved') {
+            abort(403, 'Профиль не прошёл модерацию.');
+        }
+        if ($application->is_blocked || $application->status?->name !== 'Открыта') {
+            abort(403, 'Эта заявка больше не доступна.');
+        }
 
-        $hasService = $user->services()->where('is_active', true)
-            ->where('moderation_status', 'approved')
-            ->whereHas('serviceType', fn ($query) => $query->where('subcategory_id', $application->subcategory_id)
-                ->where('is_active', true)
-                ->whereHas('subcategory', fn ($subcategory) => $subcategory->where('is_active', true)
-                    ->whereHas('category', fn ($category) => $category->where('is_active', true))))
-            ->exists();
-        abort_unless($hasService, 403, 'Добавьте одобренную услугу этой подкатегории в своём профиле.');
+        $hasService = $user->services()->where('is_active', true)->where('moderation_status', 'approved')
+            ->whereHas('serviceType', fn ($query) => $query->where('subcategory_id', $application->subcategory_id)->where('is_active', true)
+                ->whereHas('subcategory', fn ($subcategory) => $subcategory->where('is_active', true)->whereHas('category', fn ($category) => $category->where('is_active', true))))->exists();
+        if (!$hasService) {
+            abort(403, 'Добавьте одобренную услугу этой подкатегории в своём профиле.');
+        }
 
         try {
             $proposal = DB::transaction(function () use ($request, $application, $user) {
@@ -44,7 +46,7 @@ class ProposalController extends Controller
                     ->where('executor_id', $user->id)
                     ->first();
 
-                if ($proposal && in_array($proposal->status, ['Ожидает рассмотрения', 'Принято'], true)) {
+                if ($proposal && ($proposal->status === 'Ожидает рассмотрения' || $proposal->status === 'Принято')) {
                     abort(403, 'По этой заявке у вас уже есть активное предложение.');
                 }
 
@@ -69,15 +71,29 @@ class ProposalController extends Controller
             return back()->withInput()->with('error', 'Предложение уже отправлено. Обновите страницу и проверьте его статус.');
         }
 
-        $this->notify($application->customer, 'Новое предложение', 'Исполнитель ' . $user->surname . ' ' . $user->name . ' отправил предложение по заявке «' . $application->title . '».', 'proposal');
+        $this->notify(
+            $application->customer,
+            'Новое предложение',
+            'Исполнитель ' . $user->surname . ' ' . $user->name . ' отправил предложение по заявке «' . $application->title . '».',
+            'proposal'
+        );
         return redirect()->route('executor.applications')->with('success', 'Предложение отправлено заказчику.');
     }
 
     public function update(Request $request, Proposal $proposal)
     {
-        abort_unless($proposal->executor_id === Auth::id(), 403);
-        abort_unless($proposal->status === 'Ожидает рассмотрения', 403);
-        abort_unless(in_array($proposal->application->status?->name, ['Открыта', 'Выбор исполнителя'], true) && !$proposal->application->is_blocked, 403);
+        if (!($proposal->executor_id === Auth::id())) {
+            abort(403);
+        }
+        if ($proposal->status !== 'Ожидает рассмотрения') {
+            abort(403);
+        }
+        $applicationStatus = $proposal->application->status?->name;
+        $isAvailable = $applicationStatus === 'Открыта' || $applicationStatus === 'Выбор исполнителя';
+
+        if (!$isAvailable || $proposal->application->is_blocked) {
+            abort(403);
+        }
 
         $request->validate([
             'total_cost' => ['required', 'numeric', 'min:0.01'],
@@ -99,14 +115,25 @@ class ProposalController extends Controller
     public function withdraw(Request $request, Proposal $proposal)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отзыв предложения.']);
-        abort_unless($proposal->executor_id === Auth::id(), 403);
-        abort_unless($proposal->status === 'Ожидает рассмотрения', 403);
-        abort_unless(in_array($proposal->application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
+        if (!($proposal->executor_id === Auth::id())) {
+            abort(403);
+        }
+        if ($proposal->status !== 'Ожидает рассмотрения') {
+            abort(403);
+        }
+        if (!(($proposal->application->status?->name === 'Открыта' || $proposal->application->status?->name === 'Выбор исполнителя'))) {
+            abort(403);
+        }
 
         $proposal->status = 'Отозвано';
         $proposal->updated_at = now();
         $proposal->save();
-        $this->notify($proposal->application->customer, 'Предложение отозвано', 'Исполнитель отозвал предложение по заявке «' . $proposal->application->title . '».', 'proposal');
+        $this->notify(
+            $proposal->application->customer,
+            'Предложение отозвано',
+            'Исполнитель отозвал предложение по заявке «' . $proposal->application->title . '».',
+            'proposal'
+        );
 
         if ($proposal->application->status?->name === 'Выбор исполнителя' && !$proposal->application->proposals()->where('status', 'Ожидает рассмотрения')->exists()) {
             $this->changeApplicationStatus($proposal->application, 'Открыта', 'Все предложения отозваны. Заявка снова открыта для исполнителей.');
@@ -119,17 +146,27 @@ class ProposalController extends Controller
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выбор исполнителя.']);
         $application = $proposal->application;
-        abort_unless($application->customer_id === Auth::id(), 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
 
         $rejectedProposals = collect();
         try {
             DB::transaction(function () use ($proposal, $application, &$rejectedProposals) {
                 $lockedApplication = Application::whereKey($application->id)->lockForUpdate()->firstOrFail();
-                abort_if($lockedApplication->proposals()->where('status', 'Принято')->exists(), 403, 'Исполнитель уже выбран.');
-                abort_unless($proposal->status === 'Ожидает рассмотрения', 403);
-                abort_unless(in_array($lockedApplication->status?->name, ['Открыта', 'Выбор исполнителя'], true) && !$lockedApplication->is_blocked, 403);
+                if ($lockedApplication->proposals()->where('status', 'Принято')->exists()) {
+            abort(403, 'Исполнитель уже выбран.');
+        }
+                if ($proposal->status !== 'Ожидает рассмотрения') {
+            abort(403);
+        }
+                if (!(($lockedApplication->status?->name === 'Открыта' || $lockedApplication->status?->name === 'Выбор исполнителя') && !$lockedApplication->is_blocked)) {
+            abort(403);
+        }
                 $executor = $proposal->executor()->with('profile')->firstOrFail();
-                abort_if($executor->is_blocked || $executor->profile?->moderation_status !== 'approved', 403, 'Этот исполнитель больше не может принимать заказы.');
+                if ($executor->is_blocked || $executor->profile?->moderation_status !== 'approved') {
+            abort(403, 'Этот исполнитель больше не может принимать заказы.');
+        }
 
                 $proposal->status = 'Принято';
                 $proposal->updated_at = now();
@@ -151,13 +188,28 @@ class ProposalController extends Controller
             return back()->with('error', 'Исполнитель уже выбран для этой заявки. Обновите страницу.');
         }
 
-        $this->notify($proposal->executor, 'Предложение принято', 'Ваше предложение по заявке «' . $application->title . '» принято. Можно приступать к планированию этапов.', 'success');
+        $this->notify(
+            $proposal->executor,
+            'Предложение принято',
+            'Ваше предложение по заявке «' . $application->title . '» принято. Можно приступать к планированию этапов.',
+            'success'
+        );
         foreach ($rejectedProposals as $other) {
             if ($other->executor) {
-                $this->notify($other->executor, 'Предложение отклонено', 'Заказчик выбрал другого исполнителя по заявке «' . $application->title . '».', 'proposal');
+                $this->notify(
+                    $other->executor,
+                    'Предложение отклонено',
+                    'Заказчик выбрал другого исполнителя по заявке «' . $application->title . '».',
+                    'proposal'
+                );
             }
         }
-        $this->notify($application->customer, 'Исполнитель выбран', 'Вы выбрали исполнителя для заявки «' . $application->title . '».', 'success');
+        $this->notify(
+            $application->customer,
+            'Исполнитель выбран',
+            'Вы выбрали исполнителя для заявки «' . $application->title . '».',
+            'success'
+        );
 
         return redirect()->route('applications.show', $application)->with('success', 'Исполнитель выбран. Остальные предложения отклонены.');
     }
@@ -166,14 +218,25 @@ class ProposalController extends Controller
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отклонение предложения.']);
         $application = $proposal->application;
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($proposal->status === 'Ожидает рассмотрения', 403);
-        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true) && !$application->is_blocked, 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($proposal->status !== 'Ожидает рассмотрения') {
+            abort(403);
+        }
+        if (!(($application->status?->name === 'Открыта' || $application->status?->name === 'Выбор исполнителя') && !$application->is_blocked)) {
+            abort(403);
+        }
 
         $proposal->status = 'Отклонено';
         $proposal->updated_at = now();
         $proposal->save();
-        $this->notify($proposal->executor, 'Предложение отклонено', 'Заказчик отклонил ваше предложение по заявке «' . $application->title . '».', 'proposal');
+        $this->notify(
+            $proposal->executor,
+            'Предложение отклонено',
+            'Заказчик отклонил ваше предложение по заявке «' . $application->title . '».',
+            'proposal'
+        );
 
         if ($application->status?->name === 'Выбор исполнителя' && !$application->proposals()->where('status', 'Ожидает рассмотрения')->exists()) {
             $this->changeApplicationStatus($application, 'Открыта', 'Все предложения отклонены. Заявка снова открыта для исполнителей.');

@@ -21,7 +21,8 @@
             </select>
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary"><x-icon name="search" />Найти</button>
+            <button class="btn btn-primary">
+<x-icon name="search" />Найти</button>
         </div>
     </div>
 </form>
@@ -58,7 +59,8 @@
                     </td>
                     <td>
                         <div class="d-flex flex-column gap-2">
-                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.users.show', $user) }}">Подробнее <x-icon name="arrow-right" class="icon-after" /></a>
+                            <a class="btn btn-sm btn-outline-secondary" href="{{ route('admin.users.show', $user) }}">Подробнее <x-icon name="arrow-right" class="icon-after" />
+</a>
 
                             <details>
                                 <summary class="text-link small">Редактировать</summary>
@@ -82,7 +84,8 @@
                                     <div class="mb-1">
                                         <input class="form-control form-control-sm" name="city" value="{{ $user->city }}" placeholder="Город">
                                     </div>
-                                    <button class="btn btn-sm btn-primary"><x-icon name="check" />Сохранить</button>
+                                    <button class="btn btn-sm btn-primary">
+<x-icon name="check" />Сохранить</button>
                                 </form>
                             </details>
 

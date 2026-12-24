@@ -19,13 +19,17 @@ class AdminController extends Controller
     public function index(Request $request)
     {
         $period = $request->get('period', 'all');
-        $date = match ($period) {
-            'month' => now()->startOfMonth(),
-            '3months' => now()->subMonths(3),
-            '6months' => now()->subMonths(6),
-            'year' => now()->startOfYear(),
-            default => null,
-        };
+        $date = null;
+
+        if ($period === 'month') {
+            $date = now()->startOfMonth();
+        } elseif ($period === '3months') {
+            $date = now()->subMonths(3);
+        } elseif ($period === '6months') {
+            $date = now()->subMonths(6);
+        } elseif ($period === 'year') {
+            $date = now()->startOfYear();
+        }
 
         $users = User::query();
         $applications = Application::query();
@@ -67,7 +71,7 @@ class AdminController extends Controller
             }
         }])->orderBy('sort_order')->get();
 
-        return view('admin.index', compact('stats', 'period', 'popularCategories', 'statusStats'));
+        return view('admin.index', ['stats' => $stats, 'period' => $period, 'popularCategories' => $popularCategories, 'statusStats' => $statusStats]);
     }
 
     public function users(Request $request)
@@ -85,12 +89,14 @@ class AdminController extends Controller
             });
         }
         $users = $users->latest()->paginate(15)->withQueryString();
-        return view('admin.users', compact('users'));
+        return view('admin.users', ['users' => $users]);
     }
 
     public function updateUser(Request $request, User $user)
     {
-        abort_if($user->isAdmin(), 403, 'Изменять учётную запись администратора через эту форму нельзя.');
+        if ($user->isAdmin()) {
+            abort(403, 'Изменять учётную запись администратора через эту форму нельзя.');
+        }
         $request->validate([
             'surname' => ['required', 'string', 'max:50'],
             'name' => ['required', 'string', 'max:50'],
@@ -112,7 +118,9 @@ class AdminController extends Controller
     public function toggleUser(Request $request, User $user)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите действие.']);
-        abort_if($user->id === Auth::id() || $user->isAdmin(), 403, 'Нельзя блокировать текущего администратора.');
+        if ($user->id === Auth::id() || $user->isAdmin()) {
+            abort(403, 'Нельзя блокировать текущего администратора.');
+        }
         if (!$user->is_blocked) {
             $request->validate(['block_reason' => ['required', 'string', 'max:1000']], ['required' => 'Укажите причину блокировки.']);
             $user->is_blocked = true;
@@ -122,7 +130,12 @@ class AdminController extends Controller
             $user->block_reason = null;
         }
         $user->save();
-        $this->notify($user, $user->is_blocked ? 'Аккаунт заблокирован' : 'Аккаунт разблокирован', $user->is_blocked ? 'Причина: ' . $user->block_reason : 'Доступ к аккаунту восстановлен.', $user->is_blocked ? 'warning' : 'success');
+        $this->notify(
+            $user,
+            $user->is_blocked ? 'Аккаунт заблокирован' : 'Аккаунт разблокирован',
+            $user->is_blocked ? 'Причина: ' . $user->block_reason : 'Доступ к аккаунту восстановлен.',
+            $user->is_blocked ? 'warning' : 'success'
+        );
         return back()->with('success', $user->is_blocked ? 'Пользователь заблокирован.' : 'Пользователь разблокирован.');
     }
 
@@ -143,7 +156,7 @@ class AdminController extends Controller
         }
         $applications = $applications->latest()->paginate(15)->withQueryString();
         $categories = Category::orderBy('name')->get();
-        return view('admin.applications', compact('applications', 'categories'));
+        return view('admin.applications', ['applications' => $applications, 'categories' => $categories]);
     }
 
     public function applicationShow(Application $application)
@@ -155,7 +168,7 @@ class AdminController extends Controller
             'review.executor',
         ]);
 
-        return view('admin.application-show', compact('application'));
+        return view('admin.application-show', ['application' => $application]);
     }
 
     public function toggleApplication(Request $request, Application $application)
@@ -170,7 +183,12 @@ class AdminController extends Controller
             $application->block_reason = null;
         }
         $application->save();
-        $this->notify($application->customer, $application->is_blocked ? 'Заявка заблокирована' : 'Заявка разблокирована', $application->is_blocked ? 'Заявка «' . $application->title . '» скрыта администратором.' : 'Заявка «' . $application->title . '» снова доступна.', 'application');
+        $this->notify(
+            $application->customer,
+            $application->is_blocked ? 'Заявка заблокирована' : 'Заявка разблокирована',
+            $application->is_blocked ? 'Заявка «' . $application->title . '» скрыта администратором.' : 'Заявка «' . $application->title . '» снова доступна.',
+            'application'
+        );
         return back()->with('success', 'Статус заявки обновлён.');
     }
 
@@ -188,7 +206,7 @@ class AdminController extends Controller
             ->paginate(10, ['*'], 'orders_page');
         $services = $user->services()->with('serviceType.subcategory.category')->get();
 
-        return view('admin.user-show', compact('user', 'applications', 'orders', 'services'));
+        return view('admin.user-show', ['user' => $user, 'applications' => $applications, 'orders' => $orders, 'services' => $services]);
     }
 
     public function executors(Request $request)
@@ -197,13 +215,15 @@ class AdminController extends Controller
             ->whereIn('moderation_status', ['pending', 'rejected', 'approved', 'blocked']);
         if ($request->filled('status')) $profiles->where('moderation_status', $request->status);
         $profiles = $profiles->latest('submitted_at')->paginate(15)->withQueryString();
-        return view('admin.executors', compact('profiles'));
+        return view('admin.executors', ['profiles' => $profiles]);
     }
 
     public function moderateExecutor(Request $request, User $user)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите выбранное решение.']);
-        abort_unless($user->isExecutor(), 404);
+        if (!($user->isExecutor())) {
+            abort(404);
+        }
         $request->validate([
             'decision' => ['required', 'in:approved,rejected,blocked,active'],
             'reason' => ['nullable', 'string', 'max:2000', 'required_if:decision,rejected'],
@@ -234,7 +254,12 @@ class AdminController extends Controller
         $profile->moderated_at = now();
         $profile->save();
 
-        $this->notify($user, 'Изменён статус модерации профиля', 'Новый статус: ' . $profile->moderation_status . '. ' . ($profile->moderation_comment ?? ''), 'moderation');
+        $this->notify(
+            $user,
+            'Изменён статус модерации профиля',
+            'Новый статус: ' . $profile->moderation_status . '. ' . ($profile->moderation_comment ?? ''),
+            'moderation'
+        );
         return back()->with('success', 'Решение по профилю сохранено.');
     }
 
@@ -245,7 +270,7 @@ class AdminController extends Controller
         if ($request->filled('executor')) $reviews->whereHas('executor', fn ($query) => $query->where('login', 'like', '%' . $request->executor . '%'));
         if ($request->filled('date')) $reviews->whereDate('published_at', $request->date);
         $reviews = $reviews->latest('published_at')->paginate(15)->withQueryString();
-        return view('admin.reviews', compact('reviews'));
+        return view('admin.reviews', ['reviews' => $reviews]);
     }
 
     public function toggleReview(Request $request, Review $review)
@@ -260,7 +285,12 @@ class AdminController extends Controller
             $review->hidden_reason = null;
         }
         $review->save();
-        $this->notify($review->executor, $review->is_hidden ? 'Отзыв скрыт' : 'Отзыв восстановлен', $review->is_hidden ? 'Ваш отзыв скрыт администратором. Причина: ' . $review->hidden_reason : 'Отзыв снова опубликован.', 'review');
+        $this->notify(
+            $review->executor,
+            $review->is_hidden ? 'Отзыв скрыт' : 'Отзыв восстановлен',
+            $review->is_hidden ? 'Ваш отзыв скрыт администратором. Причина: ' . $review->hidden_reason : 'Отзыв снова опубликован.',
+            'review'
+        );
         return back()->with('success', 'Отзыв обновлён.');
     }
 
@@ -268,18 +298,20 @@ class AdminController extends Controller
     {
         $petitions = Petition::with('user')->latest()->paginate(15, ['*'], 'petitions_page');
         $contactMessages = ContactMessage::latest('created_at')->paginate(15, ['*'], 'contacts_page');
-        return view('admin.appeals', compact('petitions', 'contactMessages'));
+        return view('admin.appeals', ['petitions' => $petitions, 'contactMessages' => $contactMessages]);
     }
 
     public function appealShow(Petition $petition)
     {
         $petition->load(['user', 'application', 'messages.author']);
-        return view('admin.appeal-show', compact('petition'));
+        return view('admin.appeal-show', ['petition' => $petition]);
     }
 
     public function appealReply(Request $request, Petition $petition)
     {
-        abort_if($petition->status === 'Закрыто', 403);
+        if ($petition->status === 'Закрыто') {
+            abort(403);
+        }
         $request->validate(['message' => ['required', 'string', 'max:5000']], ['required' => 'Введите ответ.']);
         Appeal::create([
             'petition_id' => $petition->id,
@@ -290,7 +322,12 @@ class AdminController extends Controller
         ]);
         $petition->status = 'Ожидает ответа пользователя';
         $petition->save();
-        $this->notify($petition->user, 'Ответ службы поддержки', 'Администратор ответил на обращение «' . $petition->subject . '».', 'support');
+        $this->notify(
+            $petition->user,
+            'Ответ службы поддержки',
+            'Администратор ответил на обращение «' . $petition->subject . '».',
+            'support'
+        );
         return back()->with('success', 'Ответ отправлен пользователю.');
     }
 
@@ -299,7 +336,12 @@ class AdminController extends Controller
         $request->validate(['status' => ['required', 'in:Новое,В обработке,Ожидает ответа пользователя,Решено,Закрыто']]);
         $petition->status = $request->status;
         $petition->save();
-        $this->notify($petition->user, 'Изменён статус обращения', 'Статус обращения «' . $petition->subject . '»: ' . $petition->status . '.', 'support');
+        $this->notify(
+            $petition->user,
+            'Изменён статус обращения',
+            'Статус обращения «' . $petition->subject . '»: ' . $petition->status . '.',
+            'support'
+        );
         return back()->with('success', 'Статус обращения изменён.');
     }
     public function contactStatus(Request $request, ContactMessage $contactMessage)
@@ -308,7 +350,12 @@ class AdminController extends Controller
         $contactMessage->status = $request->status;
         $contactMessage->save();
         if ($contactMessage->user) {
-            $this->notify($contactMessage->user, 'Изменён статус сообщения', 'Статус вашего сообщения «' . $contactMessage->subject . '»: ' . $contactMessage->status . '.', 'support');
+            $this->notify(
+                $contactMessage->user,
+                'Изменён статус сообщения',
+                'Статус вашего сообщения «' . $contactMessage->subject . '»: ' . $contactMessage->status . '.',
+                'support'
+            );
         }
         return back()->with('success', 'Статус сообщения обновлён.');
     }

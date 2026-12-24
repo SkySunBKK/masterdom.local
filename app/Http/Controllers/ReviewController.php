@@ -12,9 +12,15 @@ class ReviewController extends Controller
 {
     public function store(Request $request, Application $application)
     {
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($application->status?->name === 'Завершена', 403, 'Отзыв можно оставить только после завершения заказа.');
-        abort_if($application->review()->exists(), 403, 'По этому заказу отзыв уже оставлен.');
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->status?->name !== 'Завершена') {
+            abort(403, 'Отзыв можно оставить только после завершения заказа.');
+        }
+        if ($application->review()->exists()) {
+            abort(403, 'По этому заказу отзыв уже оставлен.');
+        }
 
         $proposal = $application->proposals()->where('status', 'Принято')->firstOrFail();
         $request->validate([
@@ -36,7 +42,12 @@ class ReviewController extends Controller
             return back()->with('error', 'Отзыв по этому заказу уже оставлен.');
         }
 
-        $this->notify($proposal->executor, 'Новый отзыв', 'Заказчик оставил отзыв по заказу «' . $application->title . '».', 'review');
+        $this->notify(
+            $proposal->executor,
+            'Новый отзыв',
+            'Заказчик оставил отзыв по заказу «' . $application->title . '».',
+            'review'
+        );
         return back()->with('success', 'Спасибо! Ваш отзыв опубликован.');
     }
 }

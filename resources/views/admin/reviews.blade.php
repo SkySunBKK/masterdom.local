@@ -23,7 +23,8 @@
             <input class="form-control" type="date" name="date" value="{{ request('date') }}">
         </div>
         <div class="col-md-2">
-            <button class="btn btn-primary"><x-icon name="search" />Найти</button>
+            <button class="btn btn-primary">
+<x-icon name="search" />Найти</button>
         </div>
     </div>
 </form>
@@ -48,10 +49,12 @@
                     @if(!$review->is_hidden)
                         <input class="form-control form-control-sm review-reason" name="hidden_reason" placeholder="Причина скрытия" required>
                         <x-confirm-action id="confirm-review-{{ $review->id }}" label="Подтверждаю скрытие отзыва" />
-                        <button class="btn btn-sm btn-outline-danger"><x-icon name="close" />Скрыть отзыв</button>
+                        <button class="btn btn-sm btn-outline-danger">
+<x-icon name="close" />Скрыть отзыв</button>
                     @else
                         <x-confirm-action id="confirm-review-{{ $review->id }}" label="Подтверждаю восстановление отзыва" />
-                        <button class="btn btn-sm btn-outline-success"><x-icon name="check" />Восстановить отзыв</button>
+                        <button class="btn btn-sm btn-outline-success">
+<x-icon name="check" />Восстановить отзыв</button>
                     @endif
                 </form>
                 @if($review->hidden_reason)
@@ -60,7 +63,9 @@
             </div>
         </div>
     @empty
-        <div class="col-12"><div class="empty-state">Отзывы не найдены.</div></div>
+        <div class="col-12">
+<div class="empty-state">Отзывы не найдены.</div>
+</div>
     @endforelse
 </div>
 <div class="mt-4">{{ $reviews->links() }}</div>

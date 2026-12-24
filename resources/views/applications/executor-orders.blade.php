@@ -46,7 +46,9 @@
                     @if($step->result_photo_urls)
                         <div class="d-flex flex-wrap gap-2 mt-2">
                             @foreach($step->result_photo_urls as $photo)
-                                <a target="_blank" href="{{ asset($photo) }}"><img class="application-photo" src="{{ asset($photo) }}" alt="Фото результата"></a>
+                                <a target="_blank" href="{{ asset($photo) }}">
+<img class="application-photo" src="{{ asset($photo) }}" alt="Фото результата">
+</a>
                             @endforeach
                         </div>
                     @endif
@@ -56,14 +58,16 @@
                             @if(in_array($step->stage->name, ['Запланирован', 'На доработке'], true))
                                 <form method="post" action="{{ route('steps.start', $step) }}" class="executor-step-action-form executor-step-action-form--simple">
                                     @csrf
-                                    <button class="btn btn-sm btn-outline-primary"><x-icon name="arrow-right" />Начать этап</button>
+                                    <button class="btn btn-sm btn-outline-primary">
+<x-icon name="arrow-right" />Начать этап</button>
                                 </form>
                             @endif
                             @if(in_array($step->stage->name, ['Запланирован', 'В работе', 'На доработке'], true))
                                 <form method="post" action="{{ route('steps.submit', $step) }}" class="executor-step-action-form">
                                     @csrf
                                     <x-confirm-action id="confirm-step-submit-{{ $step->id }}" label="Подтверждаю отправку этапа на проверку" />
-                                    <button class="btn btn-sm btn-success"><x-icon name="check" />Отправить на проверку</button>
+                                    <button class="btn btn-sm btn-success">
+<x-icon name="check" />Отправить на проверку</button>
                                 </form>
                                 <details class="mt-2">
                                     <summary class="small text-link">Изменить этап / добавить фото</summary>
@@ -86,7 +90,8 @@
                                                 <textarea class="form-control" name="description" rows="2">{{ $step->description }}</textarea>
                                             </div>
                                             <div class="col-12">
-                                                <button class="btn btn-sm btn-outline-primary"><x-icon name="check" />Сохранить этап</button>
+                                                <button class="btn btn-sm btn-outline-primary">
+<x-icon name="check" />Сохранить этап</button>
                                             </div>
                                         </div>
                                     </form>
@@ -119,10 +124,12 @@
                             </div>
                             <div class="col-12">
                                 <label class="form-label">Описание</label>
-                                <textarea class="form-control" name="description" rows="2"></textarea>
+                                <textarea class="form-control" name="description" rows="2">
+</textarea>
                             </div>
                             <div class="col-12">
-                                <button class="btn btn-outline-primary"><x-icon name="plus" />Добавить этап</button>
+                                <button class="btn btn-outline-primary">
+<x-icon name="plus" />Добавить этап</button>
                             </div>
                         </div>
                     </form>
@@ -131,7 +138,8 @@
                     <form method="post" action="{{ route('applications.submit', $application) }}">
                         @csrf
                         <x-confirm-action id="confirm-order-submit-{{ $application->id }}" label="Подтверждаю отправку всего заказа на проверку" />
-                        <button class="btn btn-primary"><x-icon name="check" />Отправить заказ на проверку</button>
+                        <button class="btn btn-primary">
+<x-icon name="check" />Отправить заказ на проверку</button>
                     </form>
                 </div>
             @endif

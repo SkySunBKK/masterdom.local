@@ -26,7 +26,7 @@ class ApplicationController extends Controller
         }
 
         $applications = $applications->latest()->paginate(10)->withQueryString();
-        return view('applications.index', compact('applications'));
+        return view('applications.index', ['applications' => $applications]);
     }
 
     public function create(Request $request)
@@ -46,7 +46,7 @@ class ApplicationController extends Controller
                 ->get();
         }
 
-        return view('applications.create', compact('categories', 'selectedCategoryId', 'subcategories'));
+        return view('applications.create', ['categories' => $categories, 'selectedCategoryId' => $selectedCategoryId, 'subcategories' => $subcategories]);
     }
 
     public function store(Request $request)
@@ -113,7 +113,12 @@ class ApplicationController extends Controller
             })
             ->get();
         foreach ($executors as $executor) {
-            $this->notify($executor, 'Новая заявка', 'Появилась новая заявка «' . $application->title . '» в городе ' . $application->city . '.', 'application');
+            $this->notify(
+                $executor,
+                'Новая заявка',
+                'Появилась новая заявка «' . $application->title . '» в городе ' . $application->city . '.',
+                'application'
+            );
         }
 
         return redirect()->route('applications.index')->with('success', 'Заявка создана и опубликована.');
@@ -121,16 +126,24 @@ class ApplicationController extends Controller
 
     public function show(Application $application)
     {
-        abort_unless($application->customer_id === Auth::id(), 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
         $application->load(['category', 'subcategory', 'status', 'proposals.executor.profile', 'steps.stage', 'statusHistory.oldStatus', 'statusHistory.newStatus', 'review']);
-        return view('applications.show', compact('application'));
+        return view('applications.show', ['application' => $application]);
     }
 
     public function edit(Request $request, Application $application)
     {
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_if($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists(), 403);
-        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists()) {
+            abort(403);
+        }
+        if (!(($application->status?->name === 'Открыта' || $application->status?->name === 'Выбор исполнителя'))) {
+            abort(403);
+        }
 
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $selectedCategoryId = old('category_id', $request->query('category_id', $application->category_id));
@@ -144,14 +157,20 @@ class ApplicationController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('applications.edit', compact('application', 'categories', 'selectedCategoryId', 'subcategories'));
+        return view('applications.edit', ['application' => $application, 'categories' => $categories, 'selectedCategoryId' => $selectedCategoryId, 'subcategories' => $subcategories]);
     }
 
     public function update(Request $request, Application $application)
     {
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_if($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists(), 403);
-        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->is_blocked || $application->proposals()->where('status', 'Принято')->exists()) {
+            abort(403);
+        }
+        if (!(($application->status?->name === 'Открыта' || $application->status?->name === 'Выбор исполнителя'))) {
+            abort(403);
+        }
 
         $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -212,10 +231,18 @@ class ApplicationController extends Controller
     public function cancel(Request $request, Application $application)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите отмену заявки.']);
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_if($application->is_blocked, 403, 'Заявка заблокирована администратором.');
-        abort_if($application->proposals()->where('status', 'Принято')->exists(), 403, 'После выбора исполнителя отмена возможна через обращение в поддержку.');
-        abort_unless(in_array($application->status?->name, ['Открыта', 'Выбор исполнителя'], true), 403);
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->is_blocked) {
+            abort(403, 'Заявка заблокирована администратором.');
+        }
+        if ($application->proposals()->where('status', 'Принято')->exists()) {
+            abort(403, 'После выбора исполнителя отмена возможна через обращение в поддержку.');
+        }
+        if (!(($application->status?->name === 'Открыта' || $application->status?->name === 'Выбор исполнителя'))) {
+            abort(403);
+        }
 
         $this->changeApplicationStatus($application, 'Отменена', 'Заявка отменена заказчиком.');
         $pendingProposals = $application->proposals()->where('status', 'Ожидает рассмотрения')->with('executor')->get();
@@ -225,7 +252,12 @@ class ApplicationController extends Controller
         ]);
         foreach ($pendingProposals as $proposal) {
             if ($proposal->executor) {
-                $this->notify($proposal->executor, 'Заявка отменена', 'Заказчик отменил заявку «' . $application->title . '».', 'application');
+                $this->notify(
+                    $proposal->executor,
+                    'Заявка отменена',
+                    'Заказчик отменил заявку «' . $application->title . '».',
+                    'application'
+                );
             }
         }
 
@@ -235,14 +267,25 @@ class ApplicationController extends Controller
     public function chooseExecutor(Request $request, Application $application)
     {
         $request->validate(['confirmed' => ['accepted']], ['confirmed.accepted' => 'Подтвердите переход к выбору исполнителя.']);
-        abort_unless($application->customer_id === Auth::id(), 403);
-        abort_unless($application->status?->name === 'Открыта' && !$application->is_blocked, 403);
-        abort_unless($application->proposals()->where('status', 'Ожидает рассмотрения')->exists(), 422, 'Сначала получите хотя бы одно предложение.');
+        if (!($application->customer_id === Auth::id())) {
+            abort(403);
+        }
+        if ($application->status?->name !== 'Открыта' && !$application->is_blocked) {
+            abort(403);
+        }
+        if (!($application->proposals()->where('status', 'Ожидает рассмотрения')->exists())) {
+            abort(422, 'Сначала получите хотя бы одно предложение.');
+        }
 
         $this->changeApplicationStatus($application, 'Выбор исполнителя', 'Заказчик перешёл к выбору исполнителя.');
         foreach ($application->proposals()->where('status', 'Ожидает рассмотрения')->with('executor')->get() as $proposal) {
             if ($proposal->executor) {
-                $this->notify($proposal->executor, 'Заказчик выбирает исполнителя', 'Заказчик рассматривает предложения по заявке «' . $application->title . '».', 'proposal');
+                $this->notify(
+                    $proposal->executor,
+                    'Заказчик выбирает исполнителя',
+                    'Заказчик рассматривает предложения по заявке «' . $application->title . '».',
+                    'proposal'
+                );
             }
         }
         return redirect()->route('applications.show', $application)->with('success', 'Выберите подходящее предложение.');
@@ -286,7 +329,7 @@ class ApplicationController extends Controller
         $categories = Category::where('is_active', true)->orderBy('name')->get();
         $subcategories = Subcategory::where('is_active', true)->orderBy('name')->get();
 
-        return view('applications.available', compact('applications', 'categories', 'subcategories', 'canPropose'));
+        return view('applications.available', ['applications' => $applications, 'categories' => $categories, 'subcategories' => $subcategories, 'canPropose' => $canPropose]);
     }
 
     public function executorOrders()
@@ -297,7 +340,7 @@ class ApplicationController extends Controller
             ->latest('sent_at')
             ->paginate(10);
 
-        return view('applications.executor-orders', compact('proposals'));
+        return view('applications.executor-orders', ['proposals' => $proposals]);
     }
 
     private function saveApplicationPhotos(Request $request, Application $application): void
